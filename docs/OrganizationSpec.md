@@ -6,8 +6,9 @@ OrganizationSpec describes an organization.
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**display_name** | **str** | Human readable name shown to users. | [optional] 
-**external_id** | **str** | External ID of the organization. | [optional] 
+**original_external_id** | **str** | Original organization ID from the authenticating provider, scoped to that provider instance. Currently populated only for authenticated AAP Gateway identities with a positive, unambiguous Gateway organization ID, formatted as a decimal string. Omitted for unsupported providers or unknown organizations. | [optional] [readonly]
+**display_name** | **str** | Human readable name shown to users. | [optional]
+**external_id** | **str** | External ID of the organization. | [optional]
 
 ## Example
 
@@ -27,5 +28,3 @@ organization_spec_dict = organization_spec_instance.to_dict()
 organization_spec_from_dict = OrganizationSpec.from_dict(organization_spec_dict)
 ```
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

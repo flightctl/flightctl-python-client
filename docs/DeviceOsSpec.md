@@ -28,5 +28,3 @@ device_os_spec_dict = device_os_spec_instance.to_dict()
 device_os_spec_from_dict = DeviceOsSpec.from_dict(device_os_spec_dict)
 ```
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -19,8 +19,9 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from flightctl.models.api_version import ApiVersion
+from flightctl.models.status_details import StatusDetails
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -34,7 +35,8 @@ class Status(BaseModel):
     message: StrictStr = Field(description="A human-readable description of the status of this operation.")
     reason: StrictStr = Field(description="A machine-readable description of why this operation is in the \"Failure\" status. If this value is empty there is no information available. A Reason clarifies an HTTP status code but does not override it.")
     status: StrictStr = Field(description="Status of the operation. One of: \"Success\" or \"Failure\". More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status.")
-    __properties: ClassVar[List[str]] = ["apiVersion", "kind", "code", "message", "reason", "status"]
+    details: Optional[StatusDetails] = None
+    __properties: ClassVar[List[str]] = ["apiVersion", "kind", "code", "message", "reason", "status", "details"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -75,6 +77,9 @@ class Status(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of details
+        if self.details:
+            _dict['details'] = self.details.to_dict()
         return _dict
 
     @classmethod
@@ -92,8 +97,7 @@ class Status(BaseModel):
             "code": obj.get("code"),
             "message": obj.get("message"),
             "reason": obj.get("reason"),
-            "status": obj.get("status")
+            "status": obj.get("status"),
+            "details": StatusDetails.from_dict(obj["details"]) if obj.get("details") is not None else None
         })
         return _obj
-
-

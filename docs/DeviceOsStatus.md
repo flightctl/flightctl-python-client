@@ -6,8 +6,8 @@ Current status of the device OS.
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**image** | **str** | Version of the OS image. | 
-**image_digest** | **str** | The digest of the OS image (e.g. sha256:a0...). | 
+**image** | **str** | Version of the OS image. |
+**image_digest** | **str** | The digest of the OS image (e.g. sha256:a0...). |
 **delta_size** | **str** | Size of the control-plane generated OS delta image in IEC units (e.g. \&quot;245.3 MiB\&quot;, \&quot;1 GiB\&quot;). Absent when no delta image was generated or its size is unknown. | [optional]
 **last_delta** | [**DeviceDeltaApplyStatus**](DeviceDeltaApplyStatus.md) |  | [optional]
 
@@ -29,5 +29,3 @@ device_os_status_dict = device_os_status_instance.to_dict()
 device_os_status_from_dict = DeviceOsStatus.from_dict(device_os_status_dict)
 ```
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

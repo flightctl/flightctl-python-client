@@ -6,9 +6,9 @@ FleetStatus represents information about the status of a fleet. Status may trail
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**rollout** | [**FleetRolloutStatus**](FleetRolloutStatus.md) |  | [optional] 
-**conditions** | [**List[Condition]**](Condition.md) | Current state of the fleet. | 
-**devices_summary** | [**DevicesSummary**](DevicesSummary.md) |  | [optional] 
+**rollout** | [**FleetRolloutStatus**](FleetRolloutStatus.md) |  | [optional]
+**conditions** | [**List[Condition]**](Condition.md) | Current state of the fleet. |
+**devices_summary** | [**DevicesSummary**](DevicesSummary.md) |  | [optional]
 **delta_generation** | [**DeltaGenerationStatus**](DeltaGenerationStatus.md) |  | [optional]
 
 ## Example
@@ -29,5 +29,3 @@ fleet_status_dict = fleet_status_instance.to_dict()
 fleet_status_from_dict = FleetStatus.from_dict(fleet_status_dict)
 ```
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

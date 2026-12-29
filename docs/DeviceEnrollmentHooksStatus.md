@@ -7,6 +7,7 @@ Enrollment hooks state for a device.
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **snapshot** | [**EnrollmentHookSnapshot**](EnrollmentHookSnapshot.md) |  | [optional]
+**outcome** | [**EnrollmentHookOutcome**](EnrollmentHookOutcome.md) |  | [optional]
 
 ## Example
 

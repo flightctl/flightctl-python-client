@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.  This API version (v1alpha1) contains alpha-stage resources that are subject to change. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.  This API version (v1alpha1) contains alpha-stage resources that are subject to change.
 
     The version of the OpenAPI document: v1alpha1
     Contact: team@flightctl.io
@@ -29,6 +29,7 @@ class ConditionType(str, Enum):
     """
     EnrollmentRequestApproved = 'Approved'
     EnrollmentRequestTPMVerified = 'TPMVerified'
+    EnrollmentRequestAutoApprovalPending = 'AutoApprovalPending'
     CertificateSigningRequestApproved = 'Approved'
     CertificateSigningRequestDenied = 'Denied'
     CertificateSigningRequestFailed = 'Failed'
@@ -42,16 +43,16 @@ class ConditionType(str, Enum):
     FleetRolloutInProgress = 'RolloutInProgress'
     DeviceUpdating = 'Updating'
     DeviceSpecValid = 'SpecValid'
+    DeviceAgentCompatible = 'AgentCompatible'
     DeviceMultipleOwners = 'MultipleOwners'
     DeviceLabelsSynced = 'LabelsSynced'
     DeviceDecommissioning = 'DeviceDecommissioning'
     FleetDeltaPreparing = 'FleetDeltaPreparing'
     DeviceDeltaPreparing = 'DeviceDeltaPreparing'
     DeviceEnrollmentHooks = 'EnrollmentHooks'
+    DeviceEnrollmentCredentialRevoked = 'EnrollmentCredentialRevoked'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:
         """Create an instance of ConditionType from a JSON string"""
         return cls(json.loads(json_str))
-
-

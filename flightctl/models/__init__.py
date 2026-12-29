@@ -4,7 +4,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -64,6 +64,7 @@ from flightctl.models.condition_base import ConditionBase
 from flightctl.models.condition_status import ConditionStatus
 from flightctl.models.condition_type import ConditionType
 from flightctl.models.config_provider_spec import ConfigProviderSpec
+from flightctl.models.config_resource import ConfigResource
 from flightctl.models.container_application import ContainerApplication
 from flightctl.models.container_application_properties import ContainerApplicationProperties
 from flightctl.models.cpu_resource_monitor_spec import CpuResourceMonitorSpec
@@ -84,6 +85,9 @@ from flightctl.models.device_decommission import DeviceDecommission
 from flightctl.models.device_decommission_target_type import DeviceDecommissionTargetType
 from flightctl.models.device_delta_apply_outcome_type import DeviceDeltaApplyOutcomeType
 from flightctl.models.device_delta_apply_status import DeviceDeltaApplyStatus
+from flightctl.models.device_enrollment_credential_override import DeviceEnrollmentCredentialOverride
+from flightctl.models.device_enrollment_credential_override_request import DeviceEnrollmentCredentialOverrideRequest
+from flightctl.models.device_enrollment_credential_status import DeviceEnrollmentCredentialStatus
 from flightctl.models.device_enrollment_hooks_status import DeviceEnrollmentHooksStatus
 from flightctl.models.device_gpu import DeviceGpu
 from flightctl.models.device_integrity_check_status import DeviceIntegrityCheckStatus
@@ -96,6 +100,8 @@ from flightctl.models.device_lifecycle_hook_type import DeviceLifecycleHookType
 from flightctl.models.device_lifecycle_status import DeviceLifecycleStatus
 from flightctl.models.device_lifecycle_status_type import DeviceLifecycleStatusType
 from flightctl.models.device_list import DeviceList
+from flightctl.models.device_log_record import DeviceLogRecord
+from flightctl.models.device_log_session import DeviceLogSession
 from flightctl.models.device_multiple_owners_detected_details import DeviceMultipleOwnersDetectedDetails
 from flightctl.models.device_multiple_owners_resolved_details import DeviceMultipleOwnersResolvedDetails
 from flightctl.models.device_os_spec import DeviceOsSpec
@@ -114,6 +120,7 @@ from flightctl.models.device_system_info import DeviceSystemInfo
 from flightctl.models.device_system_info_status import DeviceSystemInfoStatus
 from flightctl.models.device_system_info_statuses import DeviceSystemInfoStatuses
 from flightctl.models.device_system_info_summary_status import DeviceSystemInfoSummaryStatus
+from flightctl.models.device_update_context import DeviceUpdateContext
 from flightctl.models.device_update_policy_spec import DeviceUpdatePolicySpec
 from flightctl.models.device_updated_status import DeviceUpdatedStatus
 from flightctl.models.device_updated_status_type import DeviceUpdatedStatusType
@@ -124,9 +131,18 @@ from flightctl.models.disk_resource_monitor_spec import DiskResourceMonitorSpec
 from flightctl.models.disruption_budget import DisruptionBudget
 from flightctl.models.docker_auth import DockerAuth
 from flightctl.models.encoding_type import EncodingType
+from flightctl.models.enrollment_approval_policy import EnrollmentApprovalPolicy
+from flightctl.models.enrollment_approval_policy_list import EnrollmentApprovalPolicyList
+from flightctl.models.enrollment_approval_policy_patch_op import EnrollmentApprovalPolicyPatchOp
+from flightctl.models.enrollment_approval_policy_patch_request_inner import EnrollmentApprovalPolicyPatchRequestInner
+from flightctl.models.enrollment_approval_policy_spec import EnrollmentApprovalPolicySpec
+from flightctl.models.enrollment_approval_policy_status import EnrollmentApprovalPolicyStatus
+from flightctl.models.enrollment_certificate_revocation import EnrollmentCertificateRevocation
+from flightctl.models.enrollment_certificate_revocation_request import EnrollmentCertificateRevocationRequest
 from flightctl.models.enrollment_config import EnrollmentConfig
 from flightctl.models.enrollment_hook_auth import EnrollmentHookAuth
 from flightctl.models.enrollment_hook_http_action import EnrollmentHookHttpAction
+from flightctl.models.enrollment_hook_outcome import EnrollmentHookOutcome
 from flightctl.models.enrollment_hook_policy import EnrollmentHookPolicy
 from flightctl.models.enrollment_hook_policy_list import EnrollmentHookPolicyList
 from flightctl.models.enrollment_hook_policy_spec import EnrollmentHookPolicySpec
@@ -139,6 +155,7 @@ from flightctl.models.enrollment_request import EnrollmentRequest
 from flightctl.models.enrollment_request_approval import EnrollmentRequestApproval
 from flightctl.models.enrollment_request_approval_status import EnrollmentRequestApprovalStatus
 from flightctl.models.enrollment_request_list import EnrollmentRequestList
+from flightctl.models.enrollment_request_rejection_status import EnrollmentRequestRejectionStatus
 from flightctl.models.enrollment_request_spec import EnrollmentRequestSpec
 from flightctl.models.enrollment_request_status import EnrollmentRequestStatus
 from flightctl.models.enrollment_service import EnrollmentService
@@ -153,6 +170,25 @@ from flightctl.models.file_content import FileContent
 from flightctl.models.file_metadata import FileMetadata
 from flightctl.models.file_operation import FileOperation
 from flightctl.models.file_spec import FileSpec
+from flightctl.models.firmware_actual_state import FirmwareActualState
+from flightctl.models.firmware_attempt_phase import FirmwareAttemptPhase
+from flightctl.models.firmware_attempt_status import FirmwareAttemptStatus
+from flightctl.models.firmware_attempt_updater import FirmwareAttemptUpdater
+from flightctl.models.firmware_cancellation_reason import FirmwareCancellationReason
+from flightctl.models.firmware_component_state import FirmwareComponentState
+from flightctl.models.firmware_component_status import FirmwareComponentStatus
+from flightctl.models.firmware_component_type import FirmwareComponentType
+from flightctl.models.firmware_error import FirmwareError
+from flightctl.models.firmware_observation import FirmwareObservation
+from flightctl.models.firmware_observation_backend import FirmwareObservationBackend
+from flightctl.models.firmware_recovery_action import FirmwareRecoveryAction
+from flightctl.models.firmware_selected_artifact import FirmwareSelectedArtifact
+from flightctl.models.firmware_selected_source import FirmwareSelectedSource
+from flightctl.models.firmware_spec import FirmwareSpec
+from flightctl.models.firmware_status import FirmwareStatus
+from flightctl.models.firmware_support_status import FirmwareSupportStatus
+from flightctl.models.firmware_supported_updater import FirmwareSupportedUpdater
+from flightctl.models.firmware_updater_spec import FirmwareUpdaterSpec
 from flightctl.models.fleet import Fleet
 from flightctl.models.fleet_list import FleetList
 from flightctl.models.fleet_rollout_batch_completed_details import FleetRolloutBatchCompletedDetails
@@ -177,6 +213,8 @@ from flightctl.models.hook_condition_path_op import HookConditionPathOp
 from flightctl.models.http_config import HttpConfig
 from flightctl.models.http_config_provider_spec import HttpConfigProviderSpec
 from flightctl.models.http_config_provider_spec_http_ref import HttpConfigProviderSpecHttpRef
+from flightctl.models.http_config_resource import HttpConfigResource
+from flightctl.models.http_config_resource_consumer import HttpConfigResourceConsumer
 from flightctl.models.http_repo_spec import HttpRepoSpec
 from flightctl.models.image_delta_hint import ImageDeltaHint
 from flightctl.models.image_mount_volume_provider_spec import ImageMountVolumeProviderSpec
@@ -211,6 +249,7 @@ from flightctl.models.object_meta import ObjectMeta
 from flightctl.models.object_reference import ObjectReference
 from flightctl.models.oci_auth_type import OciAuthType
 from flightctl.models.oci_repo_spec import OciRepoSpec
+from flightctl.models.one_time_window import OneTimeWindow
 from flightctl.models.open_shift_provider_spec import OpenShiftProviderSpec
 from flightctl.models.organization import Organization
 from flightctl.models.organization_list import OrganizationList
@@ -224,9 +263,13 @@ from flightctl.models.pre_enrollment_result import PreEnrollmentResult
 from flightctl.models.prepare_deltas_details import PrepareDeltasDetails
 from flightctl.models.quadlet_application import QuadletApplication
 from flightctl.models.referenced_repository_updated_details import ReferencedRepositoryUpdatedDetails
+from flightctl.models.registry_config_access import RegistryConfigAccess
+from flightctl.models.registry_config_consumer import RegistryConfigConsumer
+from flightctl.models.registry_config_resource import RegistryConfigResource
 from flightctl.models.relative_path import RelativePath
 from flightctl.models.repo_spec_type import RepoSpecType
 from flightctl.models.repository import Repository
+from flightctl.models.repository_change_details import RepositoryChangeDetails
 from flightctl.models.repository_list import RepositoryList
 from flightctl.models.repository_spec import RepositorySpec
 from flightctl.models.repository_status import RepositoryStatus
@@ -242,12 +285,14 @@ from flightctl.models.resource_sync_spec import ResourceSyncSpec
 from flightctl.models.resource_sync_status import ResourceSyncStatus
 from flightctl.models.resource_sync_type import ResourceSyncType
 from flightctl.models.resource_updated_details import ResourceUpdatedDetails
+from flightctl.models.resource_updated_details_updated_fields import ResourceUpdatedDetailsUpdatedFields
 from flightctl.models.rfc7662_introspection_spec import Rfc7662IntrospectionSpec
 from flightctl.models.rollout_policy import RolloutPolicy
 from flightctl.models.rollout_policy_delta_generation import RolloutPolicyDeltaGeneration
 from flightctl.models.rollout_strategy import RolloutStrategy
 from flightctl.models.ssh_config import SshConfig
 from flightctl.models.status import Status
+from flightctl.models.status_details import StatusDetails
 from flightctl.models.system_info_source_status import SystemInfoSourceStatus
 from flightctl.models.system_info_source_status_type import SystemInfoSourceStatusType
 from flightctl.models.system_info_summary_status_type import SystemInfoSummaryStatusType
@@ -266,4 +311,3 @@ from flightctl.models.user_info_response import UserInfoResponse
 from flightctl.models.version import Version
 from flightctl.models.vm_application import VmApplication
 from flightctl.models.volume_mount import VolumeMount
-

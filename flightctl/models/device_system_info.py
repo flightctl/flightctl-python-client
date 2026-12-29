@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -28,7 +28,7 @@ from typing_extensions import Self
 
 class DeviceSystemInfo(BaseModel):
     """
-    System information collected from the device.
+    System information collected from the device. Capability fields require a server-first rollout: a server that does not recognize a field rejects the status update.
     """ # noqa: E501
     architecture: StrictStr = Field(description="The Architecture reported by the device.")
     boot_id: StrictStr = Field(description="Boot ID reported by the device.", alias="bootID")
@@ -36,13 +36,17 @@ class DeviceSystemInfo(BaseModel):
     agent_version: StrictStr = Field(description="The Agent version.", alias="agentVersion")
     bootc_version: Optional[StrictStr] = Field(default=None, description="Version reported by `bootc --version`. Absent when bootc is not installed or the version command fails.", alias="bootcVersion")
     oci_delta_version: Optional[StrictStr] = Field(default=None, description="Version reported by `oci-delta --version`, or from Go module build information when that flag is unsupported. Absent when oci-delta is not installed or its version cannot be determined.", alias="ociDeltaVersion")
+    config_resources_supported: Optional[StrictBool] = Field(default=None, description="Whether the agent supports registry configuration resources. Only true permits generated registry configuration resources. Omitted when the agent does not report support.", alias="configResourcesSupported")
+    device_logs_supported: Optional[StrictBool] = Field(default=None, description="Whether the agent supports retrieving device logs through the device logs API. Omitted when the agent does not report support.", alias="deviceLogsSupported")
+    reboot_direction_supported: Optional[StrictBool] = Field(default=None, description="Whether the agent distinguishes a forward update reboot from a rollback reboot in the Updating condition reason. Only true confirms that Reason=Rebooting is a forward update; older agents omit the field.", alias="rebootDirectionSupported")
+    one_time_windows_eligible: Optional[StrictBool] = Field(default=None, description="Whether this device can consume schedules containing one-time maintenance windows, including per-window time zone overrides. Omitted when the agent does not report the capability.", alias="oneTimeWindowsEligible")
     delta_eligible: Optional[StrictBool] = Field(default=None, description="Whether this device can consume OCI deltas. True when the oci-delta binary is present. False when it is not. Omitted when an older agent does not report the field.", alias="deltaEligible")
     custom_info: Optional[Dict[str, StrictStr]] = Field(default=None, description="User-defined information about the device.", alias="customInfo")
     gpus: Optional[List[DeviceGpu]] = Field(default=None, description="List of GPU devices discovered on the device.")
     kvm: Optional[DeviceKvm] = None
     os_mode: Optional[OsModeType] = Field(default=None, alias="osMode")
     additional_properties: Dict[str, Any] = {}
-    __properties: ClassVar[List[str]] = ["architecture", "bootID", "operatingSystem", "agentVersion", "bootcVersion", "ociDeltaVersion", "deltaEligible", "customInfo", "gpus", "kvm", "osMode"]
+    __properties: ClassVar[List[str]] = ["architecture", "bootID", "operatingSystem", "agentVersion", "bootcVersion", "ociDeltaVersion", "configResourcesSupported", "deviceLogsSupported", "rebootDirectionSupported", "oneTimeWindowsEligible", "deltaEligible", "customInfo", "gpus", "kvm", "osMode"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -118,6 +122,10 @@ class DeviceSystemInfo(BaseModel):
             "agentVersion": obj.get("agentVersion"),
             "bootcVersion": obj.get("bootcVersion"),
             "ociDeltaVersion": obj.get("ociDeltaVersion"),
+            "configResourcesSupported": obj.get("configResourcesSupported"),
+            "deviceLogsSupported": obj.get("deviceLogsSupported"),
+            "rebootDirectionSupported": obj.get("rebootDirectionSupported"),
+            "oneTimeWindowsEligible": obj.get("oneTimeWindowsEligible"),
             "deltaEligible": obj.get("deltaEligible"),
             "customInfo": obj.get("customInfo"),
             "gpus": [DeviceGpu.from_dict(_item) for _item in obj["gpus"]] if obj.get("gpus") is not None else None,
@@ -130,5 +138,3 @@ class DeviceSystemInfo(BaseModel):
                 _obj.additional_properties[_key] = obj.get(_key)
 
         return _obj
-
-

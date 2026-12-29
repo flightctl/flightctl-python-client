@@ -27,7 +27,7 @@ from typing_extensions import Self
 
 class DeltaGenerationProgressDetails(BaseModel):
     """
-    Structured details for DeltaGenerationProgress events. One event when a pair enters a phase or becomes terminal, fanned out to each waiting Fleet or standalone Device. Not a percent heartbeat.
+    Structured details for delta generation lifecycle events. One event when a pair enters a phase or becomes terminal, fanned out to each waiting Fleet or standalone Device. Not a percent heartbeat.
     """ # noqa: E501
     detail_type: StrictStr = Field(description="The type of detail for discriminator purposes.", alias="detailType")
     image_repository: StrictStr = Field(description="Image repository (host/namespace/name) for this pair.", alias="imageRepository")

@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -29,6 +29,7 @@ class ResourceKind(str, Enum):
     """
     CERTIFICATESIGNINGREQUEST = 'CertificateSigningRequest'
     ENROLLMENTREQUEST = 'EnrollmentRequest'
+    ENROLLMENTAPPROVALPOLICY = 'EnrollmentApprovalPolicy'
     DEVICE = 'Device'
     FLEET = 'Fleet'
     REPOSITORY = 'Repository'
@@ -40,5 +41,3 @@ class ResourceKind(str, Enum):
     def from_json(cls, json_str: str) -> Self:
         """Create an instance of ResourceKind from a JSON string"""
         return cls(json.loads(json_str))
-
-

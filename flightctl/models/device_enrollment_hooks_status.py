@@ -20,6 +20,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict
 from typing import Any, ClassVar, Dict, List, Optional
+from flightctl.models.enrollment_hook_outcome import EnrollmentHookOutcome
 from flightctl.models.enrollment_hook_snapshot import EnrollmentHookSnapshot
 from typing import Optional, Set
 from typing_extensions import Self
@@ -29,7 +30,8 @@ class DeviceEnrollmentHooksStatus(BaseModel):
     Enrollment hooks state for a device.
     """ # noqa: E501
     snapshot: Optional[EnrollmentHookSnapshot] = None
-    __properties: ClassVar[List[str]] = ["snapshot"]
+    outcome: Optional[EnrollmentHookOutcome] = None
+    __properties: ClassVar[List[str]] = ["snapshot", "outcome"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -73,6 +75,9 @@ class DeviceEnrollmentHooksStatus(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of snapshot
         if self.snapshot:
             _dict['snapshot'] = self.snapshot.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of outcome
+        if self.outcome:
+            _dict['outcome'] = self.outcome.to_dict()
         return _dict
 
     @classmethod
@@ -85,6 +90,7 @@ class DeviceEnrollmentHooksStatus(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "snapshot": EnrollmentHookSnapshot.from_dict(obj["snapshot"]) if obj.get("snapshot") is not None else None
+            "snapshot": EnrollmentHookSnapshot.from_dict(obj["snapshot"]) if obj.get("snapshot") is not None else None,
+            "outcome": EnrollmentHookOutcome.from_dict(obj["outcome"]) if obj.get("outcome") is not None else None
         })
         return _obj

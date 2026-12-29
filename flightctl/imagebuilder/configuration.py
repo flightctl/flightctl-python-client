@@ -3,7 +3,7 @@
 """
     Flight Control Image Builder API
 
-    Image Builder service for Flight Control. This service manages image build resources for building and pushing container images. 
+    Image Builder service for Flight Control. This service manages image build resources for building and pushing container images.
 
     The version of the OpenAPI document: v1alpha1
     Contact: team@flightctl.io
@@ -166,7 +166,7 @@ class Configuration:
     :param ca_cert_data: verify the peer using concatenated CA certificate data
       in PEM (str) or DER (bytes) format.
     :param cert_file: the path to a client certificate file, for mTLS.
-    :param key_file: the path to a client key file, for mTLS. 
+    :param key_file: the path to a client key file, for mTLS.
 
     :Example:
 
@@ -545,7 +545,7 @@ conf = flightctl.imagebuilder.Configuration(
                "OS: {env}\n"\
                "Python Version: {pyversion}\n"\
                "Version of the API: v1alpha1\n"\
-               "SDK Package Version: 1.4.0".\
+               "SDK Package Version: 1.5.0".\
                format(env=sys.platform, pyversion=sys.version)
 
     def get_host_settings(self) -> List[HostSetting]:

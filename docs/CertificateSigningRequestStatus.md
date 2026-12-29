@@ -6,8 +6,10 @@ Indicates approval/denial/failure status of the CSR, and contains the issued cer
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**certificate** | **bytearray** | The issued signed certificate, immutable once populated. | [optional] 
-**conditions** | [**List[Condition]**](Condition.md) | Conditions applied to the request. Known conditions are Approved, Denied, and Failed. | 
+**revocation** | [**EnrollmentCertificateRevocation**](EnrollmentCertificateRevocation.md) | Server-owned immutable enrollment credential revocation state. | [optional] [readonly]
+**issued_at** | **datetime** | Server-owned enrollment certificate publication time, immutable once published and unknown for historical issuance. | [optional] [readonly]
+**certificate** | **bytearray** | The issued signed certificate, immutable once populated. | [optional]
+**conditions** | [**List[Condition]**](Condition.md) | Conditions applied to the request. Known conditions are Approved, Denied, and Failed. A request is Pending when none of Approved, Denied, or Failed is True. TPMVerified is an independent condition and may be present while the request is pending. Failed can coexist with Approved when signing failed after approval. |
 
 ## Example
 
@@ -27,5 +29,3 @@ certificate_signing_request_status_dict = certificate_signing_request_status_ins
 certificate_signing_request_status_from_dict = CertificateSigningRequestStatus.from_dict(certificate_signing_request_status_dict)
 ```
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

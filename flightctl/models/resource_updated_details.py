@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -20,6 +20,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from flightctl.models.resource_updated_details_updated_fields import ResourceUpdatedDetailsUpdatedFields
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -28,7 +29,7 @@ class ResourceUpdatedDetails(BaseModel):
     ResourceUpdatedDetails
     """ # noqa: E501
     detail_type: StrictStr = Field(description="The type of detail for discriminator purposes.", alias="detailType")
-    updated_fields: List[StrictStr] = Field(description="List of fields that were updated in the resource.", alias="updatedFields")
+    updated_fields: List[ResourceUpdatedDetailsUpdatedFields] = Field(description="List of fields that were updated in the resource.", alias="updatedFields")
     previous_owner: Optional[StrictStr] = Field(default=None, description="The previous owner (if applicable).", alias="previousOwner")
     new_owner: Optional[StrictStr] = Field(default=None, description="The new owner (if applicable).", alias="newOwner")
     __properties: ClassVar[List[str]] = ["detailType", "updatedFields", "previousOwner", "newOwner"]
@@ -38,14 +39,6 @@ class ResourceUpdatedDetails(BaseModel):
         """Validates the enum"""
         if value not in set(['ResourceUpdated']):
             raise ValueError("must be one of enum values ('ResourceUpdated')")
-        return value
-
-    @field_validator('updated_fields')
-    def updated_fields_validate_enum(cls, value):
-        """Validates the enum"""
-        for i in value:
-            if i not in set(['owner', 'labels', 'spec', 'spec.selector', 'spec.template', 'status.conditions.EnrollmentHooks']):
-                raise ValueError("each list item must be one of ('owner', 'labels', 'spec', 'spec.selector', 'spec.template', 'status.conditions.EnrollmentHooks')")
         return value
 
     model_config = ConfigDict(
@@ -115,5 +108,3 @@ class ResourceUpdatedDetails(BaseModel):
             "newOwner": obj.get("newOwner")
         })
         return _obj
-
-

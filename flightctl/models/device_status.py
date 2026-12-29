@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -21,6 +21,7 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from flightctl.models.condition import Condition
 from flightctl.models.delta_generation_status import DeltaGenerationStatus
 from flightctl.models.dependency_sync_status import DependencySyncStatus
@@ -28,6 +29,7 @@ from flightctl.models.device_application_status import DeviceApplicationStatus
 from flightctl.models.device_applications_summary_status import DeviceApplicationsSummaryStatus
 from flightctl.models.device_capabilities import DeviceCapabilities
 from flightctl.models.device_config_status import DeviceConfigStatus
+from flightctl.models.device_enrollment_credential_status import DeviceEnrollmentCredentialStatus
 from flightctl.models.device_enrollment_hooks_status import DeviceEnrollmentHooksStatus
 from flightctl.models.device_integrity_status import DeviceIntegrityStatus
 from flightctl.models.device_lifecycle_status import DeviceLifecycleStatus
@@ -36,7 +38,9 @@ from flightctl.models.device_resource_status import DeviceResourceStatus
 from flightctl.models.device_summary_status import DeviceSummaryStatus
 from flightctl.models.device_system_info import DeviceSystemInfo
 from flightctl.models.device_system_info_status import DeviceSystemInfoStatus
+from flightctl.models.device_update_context import DeviceUpdateContext
 from flightctl.models.device_updated_status import DeviceUpdatedStatus
+from flightctl.models.firmware_status import FirmwareStatus
 from flightctl.models.systemd_unit_status import SystemdUnitStatus
 from typing import Optional, Set
 from typing_extensions import Self
@@ -45,6 +49,7 @@ class DeviceStatus(BaseModel):
     """
     DeviceStatus represents information about the status of a device. Status may trail the actual state of a device.
     """ # noqa: E501
+    agent_status_version: Optional[Annotated[int, Field(le=9007199254740991, strict=True, ge=1)]] = Field(default=None, description="Monotonic agent-owned version of the device status. The agent increments it for every status write, and the service rejects a write whose version is not greater than the stored one. Agents that predate the field omit it.", alias="agentStatusVersion")
     conditions: List[Condition] = Field(description="Conditions represent the observations of a the current state of a device.")
     system_info: DeviceSystemInfo = Field(alias="systemInfo")
     systemd: Optional[List[SystemdUnitStatus]] = Field(default=None, description="List of systemd unit statuses.")
@@ -55,15 +60,18 @@ class DeviceStatus(BaseModel):
     config: DeviceConfigStatus
     os: DeviceOsStatus
     updated: DeviceUpdatedStatus
+    update_context: Optional[DeviceUpdateContext] = Field(default=None, alias="updateContext")
     summary: DeviceSummaryStatus
     last_seen: Optional[datetime] = Field(default=None, description="The last time the device was seen by the service (NOTE: this property is not returned by the API).", alias="lastSeen")
     lifecycle: DeviceLifecycleStatus
     dependency_sync: Optional[DependencySyncStatus] = Field(default=None, alias="dependencySync")
     capabilities: Optional[DeviceCapabilities] = None
     delta_generation: Optional[DeltaGenerationStatus] = Field(default=None, alias="deltaGeneration")
+    enrollment_credential: Optional[DeviceEnrollmentCredentialStatus] = Field(default=None, alias="enrollmentCredential")
     enrollment_hooks: Optional[DeviceEnrollmentHooksStatus] = Field(default=None, alias="enrollmentHooks")
     system_info_status: Optional[DeviceSystemInfoStatus] = Field(default=None, alias="systemInfoStatus")
-    __properties: ClassVar[List[str]] = ["conditions", "systemInfo", "systemd", "applications", "applicationsSummary", "resources", "integrity", "config", "os", "updated", "summary", "lastSeen", "lifecycle", "dependencySync", "capabilities", "deltaGeneration", "enrollmentHooks", "systemInfoStatus"]
+    firmware: Optional[FirmwareStatus] = None
+    __properties: ClassVar[List[str]] = ["agentStatusVersion", "conditions", "systemInfo", "systemd", "applications", "applicationsSummary", "resources", "integrity", "config", "os", "updated", "updateContext", "summary", "lastSeen", "lifecycle", "dependencySync", "capabilities", "deltaGeneration", "enrollmentCredential", "enrollmentHooks", "systemInfoStatus", "firmware"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -161,12 +169,18 @@ class DeviceStatus(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of delta_generation
         if self.delta_generation:
             _dict['deltaGeneration'] = self.delta_generation.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of enrollment_credential
+        if self.enrollment_credential:
+            _dict['enrollmentCredential'] = self.enrollment_credential.to_dict()
         # override the default output from pydantic by calling `to_dict()` of enrollment_hooks
         if self.enrollment_hooks:
             _dict['enrollmentHooks'] = self.enrollment_hooks.to_dict()
         # override the default output from pydantic by calling `to_dict()` of system_info_status
         if self.system_info_status:
             _dict['systemInfoStatus'] = self.system_info_status.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of firmware
+        if self.firmware:
+            _dict['firmware'] = self.firmware.to_dict()
         return _dict
 
     @classmethod
@@ -179,6 +193,7 @@ class DeviceStatus(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "agentStatusVersion": obj.get("agentStatusVersion"),
             "conditions": [Condition.from_dict(_item) for _item in obj["conditions"]] if obj.get("conditions") is not None else None,
             "systemInfo": DeviceSystemInfo.from_dict(obj["systemInfo"]) if obj.get("systemInfo") is not None else None,
             "systemd": [SystemdUnitStatus.from_dict(_item) for _item in obj["systemd"]] if obj.get("systemd") is not None else None,
@@ -189,15 +204,16 @@ class DeviceStatus(BaseModel):
             "config": DeviceConfigStatus.from_dict(obj["config"]) if obj.get("config") is not None else None,
             "os": DeviceOsStatus.from_dict(obj["os"]) if obj.get("os") is not None else None,
             "updated": DeviceUpdatedStatus.from_dict(obj["updated"]) if obj.get("updated") is not None else None,
+            "updateContext": obj.get("updateContext"),
             "summary": DeviceSummaryStatus.from_dict(obj["summary"]) if obj.get("summary") is not None else None,
             "lastSeen": obj.get("lastSeen"),
             "lifecycle": DeviceLifecycleStatus.from_dict(obj["lifecycle"]) if obj.get("lifecycle") is not None else None,
             "dependencySync": DependencySyncStatus.from_dict(obj["dependencySync"]) if obj.get("dependencySync") is not None else None,
             "capabilities": DeviceCapabilities.from_dict(obj["capabilities"]) if obj.get("capabilities") is not None else None,
             "deltaGeneration": DeltaGenerationStatus.from_dict(obj["deltaGeneration"]) if obj.get("deltaGeneration") is not None else None,
+            "enrollmentCredential": DeviceEnrollmentCredentialStatus.from_dict(obj["enrollmentCredential"]) if obj.get("enrollmentCredential") is not None else None,
             "enrollmentHooks": DeviceEnrollmentHooksStatus.from_dict(obj["enrollmentHooks"]) if obj.get("enrollmentHooks") is not None else None,
-            "systemInfoStatus": DeviceSystemInfoStatus.from_dict(obj["systemInfoStatus"]) if obj.get("systemInfoStatus") is not None else None
+            "systemInfoStatus": DeviceSystemInfoStatus.from_dict(obj["systemInfoStatus"]) if obj.get("systemInfoStatus") is not None else None,
+            "firmware": FirmwareStatus.from_dict(obj["firmware"]) if obj.get("firmware") is not None else None
         })
         return _obj
-
-

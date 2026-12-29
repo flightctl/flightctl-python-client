@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -33,6 +33,7 @@ class OciRepoSpec(BaseModel):
     scheme: Optional[StrictStr] = Field(default='https', description="URL scheme for connecting to the registry.")
     type: StrictStr = Field(description="The repository type discriminator.")
     access_mode: Optional[StrictStr] = Field(default='Read', description="Access mode for the registry: \"Read\" for read-only (pull), \"ReadWrite\" for read-write (pull and push).", alias="accessMode")
+    device_pull_access: Optional[StrictBool] = Field(default=False, description="Deliver this Repository's existing credentials, CA and transport settings to devices. This does not change the permissions of the configured credentials. False or omitted disables delivery for both Read and ReadWrite access modes. Service-side Repository access is unchanged.", alias="devicePullAccess")
     oci_auth: Optional[DockerAuth] = Field(default=None, alias="ociAuth")
     ca_crt: Optional[StrictStr] = Field(default=None, description="Base64 encoded root CA.", alias="ca.crt")
     skip_server_verification: Optional[StrictBool] = Field(default=None, description="Skip remote server verification.", alias="skipServerVerification")
@@ -40,7 +41,7 @@ class OciRepoSpec(BaseModel):
     namespace: Optional[StrictStr] = Field(default=None, description="Optional org/subpath under spec.registry (e.g. my-org). Concrete names are spec.registry/namespace/<name>. Mutually exclusive with repository. Used by delta push (`{registry}/{namespace}/{imageName}`). Invalid on an ImageBuild or ImageExport destination Repository.")
     delta_storage_target: Optional[StrictBool] = Field(default=None, description="When true, generated deltas are pushed to this object (at most one per org). Auth is the existing ociAuth / accessMode. Placement follows repository / namespace / registry-only as above.", alias="deltaStorageTarget")
     base_images: Optional[List[BaseImageEntry]] = Field(default=None, description="Curated list of trusted base images available in this registry. When present, the Image Builder source picker surfaces these entries as selectable options.", alias="baseImages")
-    __properties: ClassVar[List[str]] = ["registry", "scheme", "type", "accessMode", "ociAuth", "ca.crt", "skipServerVerification", "repository", "namespace", "deltaStorageTarget", "baseImages"]
+    __properties: ClassVar[List[str]] = ["registry", "scheme", "type", "accessMode", "devicePullAccess", "ociAuth", "ca.crt", "skipServerVerification", "repository", "namespace", "deltaStorageTarget", "baseImages"]
 
     @field_validator('scheme')
     def scheme_validate_enum(cls, value):
@@ -134,6 +135,7 @@ class OciRepoSpec(BaseModel):
             "scheme": obj.get("scheme") if obj.get("scheme") is not None else 'https',
             "type": obj.get("type"),
             "accessMode": obj.get("accessMode") if obj.get("accessMode") is not None else 'Read',
+            "devicePullAccess": obj.get("devicePullAccess") if obj.get("devicePullAccess") is not None else False,
             "ociAuth": DockerAuth.from_dict(obj["ociAuth"]) if obj.get("ociAuth") is not None else None,
             "ca.crt": obj.get("ca.crt"),
             "skipServerVerification": obj.get("skipServerVerification"),
@@ -143,5 +145,3 @@ class OciRepoSpec(BaseModel):
             "baseImages": [BaseImageEntry.from_dict(_item) for _item in obj["baseImages"]] if obj.get("baseImages") is not None else None
         })
         return _obj
-
-

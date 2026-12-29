@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -27,9 +27,10 @@ class OrganizationSpec(BaseModel):
     """
     OrganizationSpec describes an organization.
     """ # noqa: E501
+    original_external_id: Optional[StrictStr] = Field(default=None, description="Original organization ID from the authenticating provider, scoped to that provider instance. Currently populated only for authenticated AAP Gateway identities with a positive, unambiguous Gateway organization ID, formatted as a decimal string. Omitted for unsupported providers or unknown organizations.", alias="originalExternalId")
     display_name: Optional[StrictStr] = Field(default=None, description="Human readable name shown to users.", alias="displayName")
     external_id: Optional[StrictStr] = Field(default=None, description="External ID of the organization.", alias="externalId")
-    __properties: ClassVar[List[str]] = ["displayName", "externalId"]
+    __properties: ClassVar[List[str]] = ["originalExternalId", "displayName", "externalId"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -61,8 +62,10 @@ class OrganizationSpec(BaseModel):
         * `None` is only added to the output dict for nullable fields that
           were set at model initialization. Other fields with value `None`
           are ignored.
+        * OpenAPI `readOnly` fields are excluded.
         """
         excluded_fields: Set[str] = set([
+            "original_external_id",
         ])
 
         _dict = self.model_dump(
@@ -82,9 +85,8 @@ class OrganizationSpec(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "originalExternalId": obj.get("originalExternalId"),
             "displayName": obj.get("displayName"),
             "externalId": obj.get("externalId")
         })
         return _obj
-
-
