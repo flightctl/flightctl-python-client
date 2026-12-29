@@ -8,7 +8,6 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **agent_status_version** | **int** | Last agent status version accepted by the server. | [optional]
 **enrollment_hooks_condition** | [**Condition**](Condition.md) |  | [optional]
-**firmware** | [**FirmwareStatus**](FirmwareStatus.md) |  | [optional]
 
 ## Example
 

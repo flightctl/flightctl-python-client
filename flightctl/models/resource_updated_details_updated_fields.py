@@ -33,7 +33,6 @@ class ResourceUpdatedDetailsUpdatedFields(str, Enum):
     SpecSelector = 'spec.selector'
     SpecTemplate = 'spec.template'
     StatusConditionsEnrollmentHooks = 'status.conditions.EnrollmentHooks'
-    StatusFirmware = 'status.firmware'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:

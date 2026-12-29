@@ -40,7 +40,6 @@ from flightctl.models.device_system_info import DeviceSystemInfo
 from flightctl.models.device_system_info_status import DeviceSystemInfoStatus
 from flightctl.models.device_update_context import DeviceUpdateContext
 from flightctl.models.device_updated_status import DeviceUpdatedStatus
-from flightctl.models.firmware_status import FirmwareStatus
 from flightctl.models.systemd_unit_status import SystemdUnitStatus
 from typing import Optional, Set
 from typing_extensions import Self
@@ -70,8 +69,7 @@ class DeviceStatus(BaseModel):
     enrollment_credential: Optional[DeviceEnrollmentCredentialStatus] = Field(default=None, alias="enrollmentCredential")
     enrollment_hooks: Optional[DeviceEnrollmentHooksStatus] = Field(default=None, alias="enrollmentHooks")
     system_info_status: Optional[DeviceSystemInfoStatus] = Field(default=None, alias="systemInfoStatus")
-    firmware: Optional[FirmwareStatus] = None
-    __properties: ClassVar[List[str]] = ["agentStatusVersion", "conditions", "systemInfo", "systemd", "applications", "applicationsSummary", "resources", "integrity", "config", "os", "updated", "updateContext", "summary", "lastSeen", "lifecycle", "dependencySync", "capabilities", "deltaGeneration", "enrollmentCredential", "enrollmentHooks", "systemInfoStatus", "firmware"]
+    __properties: ClassVar[List[str]] = ["agentStatusVersion", "conditions", "systemInfo", "systemd", "applications", "applicationsSummary", "resources", "integrity", "config", "os", "updated", "updateContext", "summary", "lastSeen", "lifecycle", "dependencySync", "capabilities", "deltaGeneration", "enrollmentCredential", "enrollmentHooks", "systemInfoStatus"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -178,9 +176,6 @@ class DeviceStatus(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of system_info_status
         if self.system_info_status:
             _dict['systemInfoStatus'] = self.system_info_status.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of firmware
-        if self.firmware:
-            _dict['firmware'] = self.firmware.to_dict()
         return _dict
 
     @classmethod
@@ -213,7 +208,6 @@ class DeviceStatus(BaseModel):
             "deltaGeneration": DeltaGenerationStatus.from_dict(obj["deltaGeneration"]) if obj.get("deltaGeneration") is not None else None,
             "enrollmentCredential": DeviceEnrollmentCredentialStatus.from_dict(obj["enrollmentCredential"]) if obj.get("enrollmentCredential") is not None else None,
             "enrollmentHooks": DeviceEnrollmentHooksStatus.from_dict(obj["enrollmentHooks"]) if obj.get("enrollmentHooks") is not None else None,
-            "systemInfoStatus": DeviceSystemInfoStatus.from_dict(obj["systemInfoStatus"]) if obj.get("systemInfoStatus") is not None else None,
-            "firmware": FirmwareStatus.from_dict(obj["firmware"]) if obj.get("firmware") is not None else None
+            "systemInfoStatus": DeviceSystemInfoStatus.from_dict(obj["systemInfoStatus"]) if obj.get("systemInfoStatus") is not None else None
         })
         return _obj

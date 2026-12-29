@@ -22,14 +22,13 @@ from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List, Optional
 from flightctl.models.application_provider_spec import ApplicationProviderSpec
 from flightctl.models.config_provider_spec import ConfigProviderSpec
-from flightctl.models.config_resource import ConfigResource
 from flightctl.models.device_console import DeviceConsole
 from flightctl.models.device_decommission import DeviceDecommission
 from flightctl.models.device_log_session import DeviceLogSession
 from flightctl.models.device_os_spec import DeviceOsSpec
 from flightctl.models.device_spec_systemd import DeviceSpecSystemd
 from flightctl.models.device_update_policy_spec import DeviceUpdatePolicySpec
-from flightctl.models.firmware_spec import FirmwareSpec
+from flightctl.models.registry_config_resource import RegistryConfigResource
 from flightctl.models.resource_monitor import ResourceMonitor
 from typing import Optional, Set
 from typing_extensions import Self
@@ -40,7 +39,7 @@ class DeviceSpec(BaseModel):
     """ # noqa: E501
     update_policy: Optional[DeviceUpdatePolicySpec] = Field(default=None, alias="updatePolicy")
     os: Optional[DeviceOsSpec] = None
-    config_resources: Optional[List[ConfigResource]] = Field(default=None, description="Configuration resources that the agent translates into component-specific settings.", alias="configResources")
+    config_resources: Optional[List[RegistryConfigResource]] = Field(default=None, description="Configuration resources that the agent translates into component-specific settings.", alias="configResources")
     config: Optional[List[ConfigProviderSpec]] = Field(default=None, description="List of config providers.")
     applications: Optional[List[ApplicationProviderSpec]] = Field(default=None, description="List of application providers.")
     systemd: Optional[DeviceSpecSystemd] = None
@@ -48,8 +47,7 @@ class DeviceSpec(BaseModel):
     consoles: Optional[List[DeviceConsole]] = Field(default=None, description="The list of active console sessions.")
     log_sessions: Optional[List[DeviceLogSession]] = Field(default=None, description="The list of pending log sessions.", alias="logSessions")
     decommissioning: Optional[DeviceDecommission] = None
-    firmware: Optional[FirmwareSpec] = None
-    __properties: ClassVar[List[str]] = ["updatePolicy", "os", "configResources", "config", "applications", "systemd", "resources", "consoles", "logSessions", "decommissioning", "firmware"]
+    __properties: ClassVar[List[str]] = ["updatePolicy", "os", "configResources", "config", "applications", "systemd", "resources", "consoles", "logSessions", "decommissioning"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -144,9 +142,6 @@ class DeviceSpec(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of decommissioning
         if self.decommissioning:
             _dict['decommissioning'] = self.decommissioning.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of firmware
-        if self.firmware:
-            _dict['firmware'] = self.firmware.to_dict()
         return _dict
 
     @classmethod
@@ -161,14 +156,13 @@ class DeviceSpec(BaseModel):
         _obj = cls.model_validate({
             "updatePolicy": DeviceUpdatePolicySpec.from_dict(obj["updatePolicy"]) if obj.get("updatePolicy") is not None else None,
             "os": DeviceOsSpec.from_dict(obj["os"]) if obj.get("os") is not None else None,
-            "configResources": [ConfigResource.from_dict(_item) for _item in obj["configResources"]] if obj.get("configResources") is not None else None,
+            "configResources": [RegistryConfigResource.from_dict(_item) for _item in obj["configResources"]] if obj.get("configResources") is not None else None,
             "config": [ConfigProviderSpec.from_dict(_item) for _item in obj["config"]] if obj.get("config") is not None else None,
             "applications": [ApplicationProviderSpec.from_dict(_item) for _item in obj["applications"]] if obj.get("applications") is not None else None,
             "systemd": DeviceSpecSystemd.from_dict(obj["systemd"]) if obj.get("systemd") is not None else None,
             "resources": [ResourceMonitor.from_dict(_item) for _item in obj["resources"]] if obj.get("resources") is not None else None,
             "consoles": [DeviceConsole.from_dict(_item) for _item in obj["consoles"]] if obj.get("consoles") is not None else None,
             "logSessions": [DeviceLogSession.from_dict(_item) for _item in obj["logSessions"]] if obj.get("logSessions") is not None else None,
-            "decommissioning": DeviceDecommission.from_dict(obj["decommissioning"]) if obj.get("decommissioning") is not None else None,
-            "firmware": FirmwareSpec.from_dict(obj["firmware"]) if obj.get("firmware") is not None else None
+            "decommissioning": DeviceDecommission.from_dict(obj["decommissioning"]) if obj.get("decommissioning") is not None else None
         })
         return _obj

@@ -21,7 +21,6 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional
 from flightctl.models.condition import Condition
-from flightctl.models.firmware_status import FirmwareStatus
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -31,8 +30,7 @@ class StatusDetails(BaseModel):
     """ # noqa: E501
     agent_status_version: Optional[StrictInt] = Field(default=None, description="Last agent status version accepted by the server.", alias="agentStatusVersion")
     enrollment_hooks_condition: Optional[Condition] = Field(default=None, alias="enrollmentHooksCondition")
-    firmware: Optional[FirmwareStatus] = None
-    __properties: ClassVar[List[str]] = ["agentStatusVersion", "enrollmentHooksCondition", "firmware"]
+    __properties: ClassVar[List[str]] = ["agentStatusVersion", "enrollmentHooksCondition"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -76,9 +74,6 @@ class StatusDetails(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of enrollment_hooks_condition
         if self.enrollment_hooks_condition:
             _dict['enrollmentHooksCondition'] = self.enrollment_hooks_condition.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of firmware
-        if self.firmware:
-            _dict['firmware'] = self.firmware.to_dict()
         return _dict
 
     @classmethod
@@ -92,7 +87,6 @@ class StatusDetails(BaseModel):
 
         _obj = cls.model_validate({
             "agentStatusVersion": obj.get("agentStatusVersion"),
-            "enrollmentHooksCondition": Condition.from_dict(obj["enrollmentHooksCondition"]) if obj.get("enrollmentHooksCondition") is not None else None,
-            "firmware": FirmwareStatus.from_dict(obj["firmware"]) if obj.get("firmware") is not None else None
+            "enrollmentHooksCondition": Condition.from_dict(obj["enrollmentHooksCondition"]) if obj.get("enrollmentHooksCondition") is not None else None
         })
         return _obj

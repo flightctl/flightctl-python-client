@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **update_policy** | [**DeviceUpdatePolicySpec**](DeviceUpdatePolicySpec.md) |  | [optional]
 **os** | [**DeviceOsSpec**](DeviceOsSpec.md) |  | [optional]
-**config_resources** | [**List[ConfigResource]**](ConfigResource.md) | Configuration resources that the agent translates into component-specific settings. | [optional]
+**config_resources** | [**List[RegistryConfigResource]**](RegistryConfigResource.md) | Configuration resources that the agent translates into component-specific settings. | [optional]
 **config** | [**List[ConfigProviderSpec]**](ConfigProviderSpec.md) | List of config providers. | [optional]
 **applications** | [**List[ApplicationProviderSpec]**](ApplicationProviderSpec.md) | List of application providers. | [optional]
 **systemd** | [**DeviceSpecSystemd**](DeviceSpecSystemd.md) |  | [optional]
@@ -16,7 +16,6 @@ Name | Type | Description | Notes
 **consoles** | [**List[DeviceConsole]**](DeviceConsole.md) | The list of active console sessions. | [optional]
 **log_sessions** | [**List[DeviceLogSession]**](DeviceLogSession.md) | The list of pending log sessions. | [optional]
 **decommissioning** | [**DeviceDecommission**](DeviceDecommission.md) |  | [optional]
-**firmware** | [**FirmwareSpec**](FirmwareSpec.md) |  | [optional]
 
 ## Example
 

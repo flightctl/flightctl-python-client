@@ -27,7 +27,6 @@ Name | Type | Description | Notes
 **enrollment_credential** | [**DeviceEnrollmentCredentialStatus**](DeviceEnrollmentCredentialStatus.md) |  | [optional]
 **enrollment_hooks** | [**DeviceEnrollmentHooksStatus**](DeviceEnrollmentHooksStatus.md) |  | [optional]
 **system_info_status** | [**DeviceSystemInfoStatus**](DeviceSystemInfoStatus.md) |  | [optional]
-**firmware** | [**FirmwareStatus**](FirmwareStatus.md) |  | [optional]
 
 ## Example
 
