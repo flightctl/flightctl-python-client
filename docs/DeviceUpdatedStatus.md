@@ -6,8 +6,8 @@ Current status of the device update.
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**status** | [**DeviceUpdatedStatusType**](DeviceUpdatedStatusType.md) |  | 
-**info** | **str** | Human readable information about the last device update transition. | [optional] 
+**status** | [**DeviceUpdatedStatusType**](DeviceUpdatedStatusType.md) |  |
+**info** | **str** | Human-readable detail about the current update status or last update outcome, including an available failure explanation. | [optional]
 
 ## Example
 
@@ -27,5 +27,3 @@ device_updated_status_dict = device_updated_status_instance.to_dict()
 device_updated_status_from_dict = DeviceUpdatedStatus.from_dict(device_updated_status_dict)
 ```
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

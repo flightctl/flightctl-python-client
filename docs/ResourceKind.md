@@ -8,6 +8,8 @@ Resource types exposed via the API.
 
 * `ENROLLMENTREQUEST` (value: `'EnrollmentRequest'`)
 
+* `ENROLLMENTAPPROVALPOLICY` (value: `'EnrollmentApprovalPolicy'`)
+
 * `DEVICE` (value: `'Device'`)
 
 * `FLEET` (value: `'Fleet'`)
@@ -21,5 +23,3 @@ Resource types exposed via the API.
 * `AUTHPROVIDER` (value: `'AuthProvider'`)
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

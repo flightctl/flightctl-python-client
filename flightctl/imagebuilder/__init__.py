@@ -5,7 +5,7 @@
 """
     Flight Control Image Builder API
 
-    Image Builder service for Flight Control. This service manages image build resources for building and pushing container images. 
+    Image Builder service for Flight Control. This service manages image build resources for building and pushing container images.
 
     The version of the OpenAPI document: v1alpha1
     Contact: team@flightctl.io
@@ -15,7 +15,7 @@
 """  # noqa: E501
 
 
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 
 # Define package exports
 __all__ = [
@@ -146,4 +146,3 @@ from flightctl.imagebuilder.models.object_meta import ObjectMeta as ObjectMeta
 from flightctl.imagebuilder.models.patch_request_inner import PatchRequestInner as PatchRequestInner
 from flightctl.imagebuilder.models.resource_kind import ResourceKind as ResourceKind
 from flightctl.imagebuilder.models.status import Status as Status
-

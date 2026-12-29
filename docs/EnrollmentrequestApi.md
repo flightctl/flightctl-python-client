@@ -4,17 +4,17 @@ All URIs are relative to */api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**approve_enrollment_request**](EnrollmentrequestApi.md#approve_enrollment_request) | **PUT** /enrollmentrequests/{name}/approval | 
-[**create_enrollment_request**](EnrollmentrequestApi.md#create_enrollment_request) | **POST** /enrollmentrequests | 
-[**delete_enrollment_request**](EnrollmentrequestApi.md#delete_enrollment_request) | **DELETE** /enrollmentrequests/{name} | 
-[**get_enrollment_config**](EnrollmentrequestApi.md#get_enrollment_config) | **GET** /enrollmentconfig | 
-[**get_enrollment_request**](EnrollmentrequestApi.md#get_enrollment_request) | **GET** /enrollmentrequests/{name} | 
-[**get_enrollment_request_status**](EnrollmentrequestApi.md#get_enrollment_request_status) | **GET** /enrollmentrequests/{name}/status | 
-[**list_enrollment_requests**](EnrollmentrequestApi.md#list_enrollment_requests) | **GET** /enrollmentrequests | 
-[**patch_enrollment_request**](EnrollmentrequestApi.md#patch_enrollment_request) | **PATCH** /enrollmentrequests/{name} | 
-[**patch_enrollment_request_status**](EnrollmentrequestApi.md#patch_enrollment_request_status) | **PATCH** /enrollmentrequests/{name}/status | 
-[**replace_enrollment_request**](EnrollmentrequestApi.md#replace_enrollment_request) | **PUT** /enrollmentrequests/{name} | 
-[**replace_enrollment_request_status**](EnrollmentrequestApi.md#replace_enrollment_request_status) | **PUT** /enrollmentrequests/{name}/status | 
+[**approve_enrollment_request**](EnrollmentrequestApi.md#approve_enrollment_request) | **PUT** /enrollmentrequests/{name}/approval |
+[**create_enrollment_request**](EnrollmentrequestApi.md#create_enrollment_request) | **POST** /enrollmentrequests |
+[**delete_enrollment_request**](EnrollmentrequestApi.md#delete_enrollment_request) | **DELETE** /enrollmentrequests/{name} |
+[**get_enrollment_config**](EnrollmentrequestApi.md#get_enrollment_config) | **GET** /enrollmentconfig |
+[**get_enrollment_request**](EnrollmentrequestApi.md#get_enrollment_request) | **GET** /enrollmentrequests/{name} |
+[**get_enrollment_request_status**](EnrollmentrequestApi.md#get_enrollment_request_status) | **GET** /enrollmentrequests/{name}/status |
+[**list_enrollment_requests**](EnrollmentrequestApi.md#list_enrollment_requests) | **GET** /enrollmentrequests |
+[**patch_enrollment_request**](EnrollmentrequestApi.md#patch_enrollment_request) | **PATCH** /enrollmentrequests/{name} |
+[**patch_enrollment_request_status**](EnrollmentrequestApi.md#patch_enrollment_request_status) | **PATCH** /enrollmentrequests/{name}/status |
+[**replace_enrollment_request**](EnrollmentrequestApi.md#replace_enrollment_request) | **PUT** /enrollmentrequests/{name} |
+[**replace_enrollment_request_status**](EnrollmentrequestApi.md#replace_enrollment_request_status) | **PUT** /enrollmentrequests/{name}/status |
 
 
 # **approve_enrollment_request**
@@ -44,7 +44,7 @@ with flightctl.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = flightctl.EnrollmentrequestApi(api_client)
     name = 'name_example' # str | The name of the EnrollmentRequest to approve or deny.
-    enrollment_request_approval = flightctl.EnrollmentRequestApproval() # EnrollmentRequestApproval | 
+    enrollment_request_approval = flightctl.EnrollmentRequestApproval() # EnrollmentRequestApproval |
 
     try:
         api_response = api_instance.approve_enrollment_request(name, enrollment_request_approval)
@@ -61,8 +61,8 @@ with flightctl.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| The name of the EnrollmentRequest to approve or deny. | 
- **enrollment_request_approval** | [**EnrollmentRequestApproval**](EnrollmentRequestApproval.md)|  | 
+ **name** | **str**| The name of the EnrollmentRequest to approve or deny. |
+ **enrollment_request_approval** | [**EnrollmentRequestApproval**](EnrollmentRequestApproval.md)|  |
 
 ### Return type
 
@@ -86,6 +86,7 @@ No authorization required
 **401** | Unauthorized |  -  |
 **403** | Forbidden |  -  |
 **404** | Not Found |  -  |
+**409** | Conflict |  -  |
 **429** | Too Many Requests |  -  |
 **503** | Service Unavailable |  -  |
 
@@ -116,7 +117,7 @@ configuration = flightctl.Configuration(
 with flightctl.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = flightctl.EnrollmentrequestApi(api_client)
-    enrollment_request = flightctl.EnrollmentRequest() # EnrollmentRequest | 
+    enrollment_request = flightctl.EnrollmentRequest() # EnrollmentRequest |
 
     try:
         api_response = api_instance.create_enrollment_request(enrollment_request)
@@ -133,7 +134,7 @@ with flightctl.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **enrollment_request** | [**EnrollmentRequest**](EnrollmentRequest.md)|  | 
+ **enrollment_request** | [**EnrollmentRequest**](EnrollmentRequest.md)|  |
 
 ### Return type
 
@@ -204,7 +205,7 @@ with flightctl.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| The name of the EnrollmentRequest resource to delete. | 
+ **name** | **str**| The name of the EnrollmentRequest resource to delete. |
 
 ### Return type
 
@@ -276,7 +277,7 @@ with flightctl.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **csr** | **str**| The name of a CertificateSigningRequest resource to query for an issued certificate. If provided, the service will check if the CertificateSigningRequest contains an issued certificate and in this case include it the returned EnrollmentConfig. In all other case, the enrollment certificate field will be empty. | [optional] 
+ **csr** | **str**| The name of a CertificateSigningRequest resource to query for an issued certificate. If provided, the service will check if the CertificateSigningRequest contains an issued certificate and in this case include it the returned EnrollmentConfig. In all other case, the enrollment certificate field will be empty. | [optional]
 
 ### Return type
 
@@ -347,7 +348,7 @@ with flightctl.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| The name of the EnrollmentRequest resource to get. | 
+ **name** | **str**| The name of the EnrollmentRequest resource to get. |
 
 ### Return type
 
@@ -418,7 +419,7 @@ with flightctl.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| The name of the EnrollmentRequest resource to get. | 
+ **name** | **str**| The name of the EnrollmentRequest resource to get. |
 
 ### Return type
 
@@ -492,10 +493,10 @@ with flightctl.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **var_continue** | **str**| An optional parameter to query more results from the server. The value of the paramter must match the value of the &#39;continue&#39; field in the previous list response. | [optional] 
- **label_selector** | **str**| A selector to restrict the list of returned objects by their labels. Defaults to everything. | [optional] 
- **field_selector** | **str**| A selector to restrict the list of returned objects by their fields, supporting operators like &#39;&#x3D;&#39;, &#39;&#x3D;&#x3D;&#39;, and &#39;!&#x3D;&#39; (e.g., \&quot;key1&#x3D;value1,key2!&#x3D;value2\&quot;). | [optional] 
- **limit** | **int**| The maximum number of results returned in the list response. The server will set the &#39;continue&#39; field in the list response if more results exist. The continue value may then be specified as parameter in a subsequent query. | [optional] 
+ **var_continue** | **str**| An optional parameter to query more results from the server. The value of the paramter must match the value of the &#39;continue&#39; field in the previous list response. | [optional]
+ **label_selector** | **str**| A selector to restrict the list of returned objects by their labels. Defaults to everything. | [optional]
+ **field_selector** | **str**| A selector to restrict the list of returned objects by their fields, supporting operators like &#39;&#x3D;&#39;, &#39;&#x3D;&#x3D;&#39;, and &#39;!&#x3D;&#39; (e.g., \&quot;key1&#x3D;value1,key2!&#x3D;value2\&quot;). | [optional]
+ **limit** | **int**| The maximum number of results returned in the list response. The server will set the &#39;continue&#39; field in the list response if more results exist. The continue value may then be specified as parameter in a subsequent query. | [optional]
 
 ### Return type
 
@@ -550,7 +551,7 @@ with flightctl.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = flightctl.EnrollmentrequestApi(api_client)
     name = 'name_example' # str | The name of the EnrollmentRequest resource to patch.
-    patch_request_inner = [flightctl.PatchRequestInner()] # List[PatchRequestInner] | 
+    patch_request_inner = [flightctl.PatchRequestInner()] # List[PatchRequestInner] |
 
     try:
         api_response = api_instance.patch_enrollment_request(name, patch_request_inner)
@@ -567,8 +568,8 @@ with flightctl.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| The name of the EnrollmentRequest resource to patch. | 
- **patch_request_inner** | [**List[PatchRequestInner]**](PatchRequestInner.md)|  | 
+ **name** | **str**| The name of the EnrollmentRequest resource to patch. |
+ **patch_request_inner** | [**List[PatchRequestInner]**](PatchRequestInner.md)|  |
 
 ### Return type
 
@@ -625,7 +626,7 @@ with flightctl.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = flightctl.EnrollmentrequestApi(api_client)
     name = 'name_example' # str | The name of the EnrollmentRequest resource to patch.
-    patch_request_inner = [flightctl.PatchRequestInner()] # List[PatchRequestInner] | 
+    patch_request_inner = [flightctl.PatchRequestInner()] # List[PatchRequestInner] |
 
     try:
         api_response = api_instance.patch_enrollment_request_status(name, patch_request_inner)
@@ -642,8 +643,8 @@ with flightctl.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| The name of the EnrollmentRequest resource to patch. | 
- **patch_request_inner** | [**List[PatchRequestInner]**](PatchRequestInner.md)|  | 
+ **name** | **str**| The name of the EnrollmentRequest resource to patch. |
+ **patch_request_inner** | [**List[PatchRequestInner]**](PatchRequestInner.md)|  |
 
 ### Return type
 
@@ -699,7 +700,7 @@ with flightctl.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = flightctl.EnrollmentrequestApi(api_client)
     name = 'name_example' # str | The name of the EnrollmentRequest resource to update.
-    enrollment_request = flightctl.EnrollmentRequest() # EnrollmentRequest | 
+    enrollment_request = flightctl.EnrollmentRequest() # EnrollmentRequest |
 
     try:
         api_response = api_instance.replace_enrollment_request(name, enrollment_request)
@@ -716,8 +717,8 @@ with flightctl.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| The name of the EnrollmentRequest resource to update. | 
- **enrollment_request** | [**EnrollmentRequest**](EnrollmentRequest.md)|  | 
+ **name** | **str**| The name of the EnrollmentRequest resource to update. |
+ **enrollment_request** | [**EnrollmentRequest**](EnrollmentRequest.md)|  |
 
 ### Return type
 
@@ -774,7 +775,7 @@ with flightctl.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = flightctl.EnrollmentrequestApi(api_client)
     name = 'name_example' # str | The name of the EnrollmentRequest resource to update.
-    enrollment_request = flightctl.EnrollmentRequest() # EnrollmentRequest | 
+    enrollment_request = flightctl.EnrollmentRequest() # EnrollmentRequest |
 
     try:
         api_response = api_instance.replace_enrollment_request_status(name, enrollment_request)
@@ -791,8 +792,8 @@ with flightctl.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| The name of the EnrollmentRequest resource to update. | 
- **enrollment_request** | [**EnrollmentRequest**](EnrollmentRequest.md)|  | 
+ **name** | **str**| The name of the EnrollmentRequest resource to update. |
+ **enrollment_request** | [**EnrollmentRequest**](EnrollmentRequest.md)|  |
 
 ### Return type
 
@@ -820,4 +821,3 @@ No authorization required
 **503** | Service Unavailable |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-

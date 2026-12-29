@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -34,13 +34,14 @@ from flightctl.models.fleet_rollout_failed_details import FleetRolloutFailedDeta
 from flightctl.models.fleet_rollout_started_details import FleetRolloutStartedDetails
 from flightctl.models.prepare_deltas_details import PrepareDeltasDetails
 from flightctl.models.referenced_repository_updated_details import ReferencedRepositoryUpdatedDetails
+from flightctl.models.repository_change_details import RepositoryChangeDetails
 from flightctl.models.resource_sync_completed_details import ResourceSyncCompletedDetails
 from flightctl.models.resource_updated_details import ResourceUpdatedDetails
 from pydantic import StrictStr, Field
 from typing import Union, List, Set, Optional, Dict
 from typing_extensions import Literal, Self
 
-EVENTDETAILS_ONE_OF_SCHEMAS = ["ApplicationLifecycleChangedDetails", "DeltaGenerationProgressDetails", "DependencyChangeDetectedDetails", "DependencySyncProbeFailedDetails", "DeviceMultipleOwnersDetectedDetails", "DeviceMultipleOwnersResolvedDetails", "DeviceOwnershipChangedDetails", "DeviceVulnerabilityCveDetails", "FleetRolloutBatchCompletedDetails", "FleetRolloutBatchDispatchedDetails", "FleetRolloutCompletedDetails", "FleetRolloutDeviceSelectedDetails", "FleetRolloutFailedDetails", "FleetRolloutStartedDetails", "InternalTaskFailedDetails", "InternalTaskPermanentlyFailedDetails", "PrepareDeltasDetails", "ReferencedRepositoryUpdatedDetails", "ResourceSyncCompletedDetails", "ResourceUpdatedDetails"]
+EVENTDETAILS_ONE_OF_SCHEMAS = ["ApplicationLifecycleChangedDetails", "DeltaGenerationProgressDetails", "DependencyChangeDetectedDetails", "DependencySyncProbeFailedDetails", "DeviceMultipleOwnersDetectedDetails", "DeviceMultipleOwnersResolvedDetails", "DeviceOwnershipChangedDetails", "DeviceVulnerabilityCveDetails", "FleetRolloutBatchCompletedDetails", "FleetRolloutBatchDispatchedDetails", "FleetRolloutCompletedDetails", "FleetRolloutDeviceSelectedDetails", "FleetRolloutFailedDetails", "FleetRolloutStartedDetails", "InternalTaskFailedDetails", "InternalTaskPermanentlyFailedDetails", "PrepareDeltasDetails", "ReferencedRepositoryUpdatedDetails", "RepositoryChangeDetails", "ResourceSyncCompletedDetails", "ResourceUpdatedDetails"]
 
 class EventDetails(BaseModel):
     """
@@ -48,46 +49,48 @@ class EventDetails(BaseModel):
     """
     # data type: ResourceUpdatedDetails
     oneof_schema_1_validator: Optional[ResourceUpdatedDetails] = None
+    # data type: RepositoryChangeDetails
+    oneof_schema_2_validator: Optional[RepositoryChangeDetails] = None
     # data type: DeviceOwnershipChangedDetails
-    oneof_schema_2_validator: Optional[DeviceOwnershipChangedDetails] = None
+    oneof_schema_3_validator: Optional[DeviceOwnershipChangedDetails] = None
     # data type: DeviceMultipleOwnersDetectedDetails
-    oneof_schema_3_validator: Optional[DeviceMultipleOwnersDetectedDetails] = None
+    oneof_schema_4_validator: Optional[DeviceMultipleOwnersDetectedDetails] = None
     # data type: DeviceMultipleOwnersResolvedDetails
-    oneof_schema_4_validator: Optional[DeviceMultipleOwnersResolvedDetails] = None
+    oneof_schema_5_validator: Optional[DeviceMultipleOwnersResolvedDetails] = None
     # data type: InternalTaskFailedDetails
-    oneof_schema_5_validator: Optional[InternalTaskFailedDetails] = None
+    oneof_schema_6_validator: Optional[InternalTaskFailedDetails] = None
     # data type: InternalTaskPermanentlyFailedDetails
-    oneof_schema_6_validator: Optional[InternalTaskPermanentlyFailedDetails] = None
+    oneof_schema_7_validator: Optional[InternalTaskPermanentlyFailedDetails] = None
     # data type: ResourceSyncCompletedDetails
-    oneof_schema_7_validator: Optional[ResourceSyncCompletedDetails] = None
+    oneof_schema_8_validator: Optional[ResourceSyncCompletedDetails] = None
     # data type: ReferencedRepositoryUpdatedDetails
-    oneof_schema_8_validator: Optional[ReferencedRepositoryUpdatedDetails] = None
+    oneof_schema_9_validator: Optional[ReferencedRepositoryUpdatedDetails] = None
     # data type: FleetRolloutStartedDetails
-    oneof_schema_9_validator: Optional[FleetRolloutStartedDetails] = None
+    oneof_schema_10_validator: Optional[FleetRolloutStartedDetails] = None
     # data type: FleetRolloutFailedDetails
-    oneof_schema_10_validator: Optional[FleetRolloutFailedDetails] = None
+    oneof_schema_11_validator: Optional[FleetRolloutFailedDetails] = None
     # data type: FleetRolloutCompletedDetails
-    oneof_schema_11_validator: Optional[FleetRolloutCompletedDetails] = None
+    oneof_schema_12_validator: Optional[FleetRolloutCompletedDetails] = None
     # data type: FleetRolloutBatchDispatchedDetails
-    oneof_schema_12_validator: Optional[FleetRolloutBatchDispatchedDetails] = None
+    oneof_schema_13_validator: Optional[FleetRolloutBatchDispatchedDetails] = None
     # data type: FleetRolloutBatchCompletedDetails
-    oneof_schema_13_validator: Optional[FleetRolloutBatchCompletedDetails] = None
+    oneof_schema_14_validator: Optional[FleetRolloutBatchCompletedDetails] = None
     # data type: FleetRolloutDeviceSelectedDetails
-    oneof_schema_14_validator: Optional[FleetRolloutDeviceSelectedDetails] = None
+    oneof_schema_15_validator: Optional[FleetRolloutDeviceSelectedDetails] = None
     # data type: DeviceVulnerabilityCveDetails
-    oneof_schema_15_validator: Optional[DeviceVulnerabilityCveDetails] = None
+    oneof_schema_16_validator: Optional[DeviceVulnerabilityCveDetails] = None
     # data type: DependencyChangeDetectedDetails
-    oneof_schema_16_validator: Optional[DependencyChangeDetectedDetails] = None
+    oneof_schema_17_validator: Optional[DependencyChangeDetectedDetails] = None
     # data type: DependencySyncProbeFailedDetails
-    oneof_schema_17_validator: Optional[DependencySyncProbeFailedDetails] = None
+    oneof_schema_18_validator: Optional[DependencySyncProbeFailedDetails] = None
     # data type: ApplicationLifecycleChangedDetails
-    oneof_schema_18_validator: Optional[ApplicationLifecycleChangedDetails] = None
+    oneof_schema_19_validator: Optional[ApplicationLifecycleChangedDetails] = None
     # data type: PrepareDeltasDetails
-    oneof_schema_19_validator: Optional[PrepareDeltasDetails] = None
+    oneof_schema_20_validator: Optional[PrepareDeltasDetails] = None
     # data type: DeltaGenerationProgressDetails
-    oneof_schema_20_validator: Optional[DeltaGenerationProgressDetails] = None
-    actual_instance: Optional[Union[ApplicationLifecycleChangedDetails, DeltaGenerationProgressDetails, DependencyChangeDetectedDetails, DependencySyncProbeFailedDetails, DeviceMultipleOwnersDetectedDetails, DeviceMultipleOwnersResolvedDetails, DeviceOwnershipChangedDetails, DeviceVulnerabilityCveDetails, FleetRolloutBatchCompletedDetails, FleetRolloutBatchDispatchedDetails, FleetRolloutCompletedDetails, FleetRolloutDeviceSelectedDetails, FleetRolloutFailedDetails, FleetRolloutStartedDetails, InternalTaskFailedDetails, InternalTaskPermanentlyFailedDetails, PrepareDeltasDetails, ReferencedRepositoryUpdatedDetails, ResourceSyncCompletedDetails, ResourceUpdatedDetails]] = None
-    one_of_schemas: Set[str] = { "ApplicationLifecycleChangedDetails", "DeltaGenerationProgressDetails", "DependencyChangeDetectedDetails", "DependencySyncProbeFailedDetails", "DeviceMultipleOwnersDetectedDetails", "DeviceMultipleOwnersResolvedDetails", "DeviceOwnershipChangedDetails", "DeviceVulnerabilityCveDetails", "FleetRolloutBatchCompletedDetails", "FleetRolloutBatchDispatchedDetails", "FleetRolloutCompletedDetails", "FleetRolloutDeviceSelectedDetails", "FleetRolloutFailedDetails", "FleetRolloutStartedDetails", "InternalTaskFailedDetails", "InternalTaskPermanentlyFailedDetails", "PrepareDeltasDetails", "ReferencedRepositoryUpdatedDetails", "ResourceSyncCompletedDetails", "ResourceUpdatedDetails" }
+    oneof_schema_21_validator: Optional[DeltaGenerationProgressDetails] = None
+    actual_instance: Optional[Union[ApplicationLifecycleChangedDetails, DeltaGenerationProgressDetails, DependencyChangeDetectedDetails, DependencySyncProbeFailedDetails, DeviceMultipleOwnersDetectedDetails, DeviceMultipleOwnersResolvedDetails, DeviceOwnershipChangedDetails, DeviceVulnerabilityCveDetails, FleetRolloutBatchCompletedDetails, FleetRolloutBatchDispatchedDetails, FleetRolloutCompletedDetails, FleetRolloutDeviceSelectedDetails, FleetRolloutFailedDetails, FleetRolloutStartedDetails, InternalTaskFailedDetails, InternalTaskPermanentlyFailedDetails, PrepareDeltasDetails, ReferencedRepositoryUpdatedDetails, RepositoryChangeDetails, ResourceSyncCompletedDetails, ResourceUpdatedDetails]] = None
+    one_of_schemas: Set[str] = { "ApplicationLifecycleChangedDetails", "DeltaGenerationProgressDetails", "DependencyChangeDetectedDetails", "DependencySyncProbeFailedDetails", "DeviceMultipleOwnersDetectedDetails", "DeviceMultipleOwnersResolvedDetails", "DeviceOwnershipChangedDetails", "DeviceVulnerabilityCveDetails", "FleetRolloutBatchCompletedDetails", "FleetRolloutBatchDispatchedDetails", "FleetRolloutCompletedDetails", "FleetRolloutDeviceSelectedDetails", "FleetRolloutFailedDetails", "FleetRolloutStartedDetails", "InternalTaskFailedDetails", "InternalTaskPermanentlyFailedDetails", "PrepareDeltasDetails", "ReferencedRepositoryUpdatedDetails", "RepositoryChangeDetails", "ResourceSyncCompletedDetails", "ResourceUpdatedDetails" }
 
     model_config = ConfigDict(
         validate_assignment=True,
@@ -116,6 +119,11 @@ class EventDetails(BaseModel):
         # validate data type: ResourceUpdatedDetails
         if not isinstance(v, ResourceUpdatedDetails):
             error_messages.append(f"Error! Input type `{type(v)}` is not `ResourceUpdatedDetails`")
+        else:
+            match += 1
+        # validate data type: RepositoryChangeDetails
+        if not isinstance(v, RepositoryChangeDetails):
+            error_messages.append(f"Error! Input type `{type(v)}` is not `RepositoryChangeDetails`")
         else:
             match += 1
         # validate data type: DeviceOwnershipChangedDetails
@@ -215,10 +223,10 @@ class EventDetails(BaseModel):
             match += 1
         if match > 1:
             # more than 1 match
-            raise ValueError("Multiple matches found when setting `actual_instance` in EventDetails with oneOf schemas: ApplicationLifecycleChangedDetails, DeltaGenerationProgressDetails, DependencyChangeDetectedDetails, DependencySyncProbeFailedDetails, DeviceMultipleOwnersDetectedDetails, DeviceMultipleOwnersResolvedDetails, DeviceOwnershipChangedDetails, DeviceVulnerabilityCveDetails, FleetRolloutBatchCompletedDetails, FleetRolloutBatchDispatchedDetails, FleetRolloutCompletedDetails, FleetRolloutDeviceSelectedDetails, FleetRolloutFailedDetails, FleetRolloutStartedDetails, InternalTaskFailedDetails, InternalTaskPermanentlyFailedDetails, PrepareDeltasDetails, ReferencedRepositoryUpdatedDetails, ResourceSyncCompletedDetails, ResourceUpdatedDetails. Details: " + ", ".join(error_messages))
+            raise ValueError("Multiple matches found when setting `actual_instance` in EventDetails with oneOf schemas: ApplicationLifecycleChangedDetails, DeltaGenerationProgressDetails, DependencyChangeDetectedDetails, DependencySyncProbeFailedDetails, DeviceMultipleOwnersDetectedDetails, DeviceMultipleOwnersResolvedDetails, DeviceOwnershipChangedDetails, DeviceVulnerabilityCveDetails, FleetRolloutBatchCompletedDetails, FleetRolloutBatchDispatchedDetails, FleetRolloutCompletedDetails, FleetRolloutDeviceSelectedDetails, FleetRolloutFailedDetails, FleetRolloutStartedDetails, InternalTaskFailedDetails, InternalTaskPermanentlyFailedDetails, PrepareDeltasDetails, ReferencedRepositoryUpdatedDetails, RepositoryChangeDetails, ResourceSyncCompletedDetails, ResourceUpdatedDetails. Details: " + ", ".join(error_messages))
         elif match == 0:
             # no match
-            raise ValueError("No match found when setting `actual_instance` in EventDetails with oneOf schemas: ApplicationLifecycleChangedDetails, DeltaGenerationProgressDetails, DependencyChangeDetectedDetails, DependencySyncProbeFailedDetails, DeviceMultipleOwnersDetectedDetails, DeviceMultipleOwnersResolvedDetails, DeviceOwnershipChangedDetails, DeviceVulnerabilityCveDetails, FleetRolloutBatchCompletedDetails, FleetRolloutBatchDispatchedDetails, FleetRolloutCompletedDetails, FleetRolloutDeviceSelectedDetails, FleetRolloutFailedDetails, FleetRolloutStartedDetails, InternalTaskFailedDetails, InternalTaskPermanentlyFailedDetails, PrepareDeltasDetails, ReferencedRepositoryUpdatedDetails, ResourceSyncCompletedDetails, ResourceUpdatedDetails. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when setting `actual_instance` in EventDetails with oneOf schemas: ApplicationLifecycleChangedDetails, DeltaGenerationProgressDetails, DependencyChangeDetectedDetails, DependencySyncProbeFailedDetails, DeviceMultipleOwnersDetectedDetails, DeviceMultipleOwnersResolvedDetails, DeviceOwnershipChangedDetails, DeviceVulnerabilityCveDetails, FleetRolloutBatchCompletedDetails, FleetRolloutBatchDispatchedDetails, FleetRolloutCompletedDetails, FleetRolloutDeviceSelectedDetails, FleetRolloutFailedDetails, FleetRolloutStartedDetails, InternalTaskFailedDetails, InternalTaskPermanentlyFailedDetails, PrepareDeltasDetails, ReferencedRepositoryUpdatedDetails, RepositoryChangeDetails, ResourceSyncCompletedDetails, ResourceUpdatedDetails. Details: " + ", ".join(error_messages))
         else:
             return v
 
@@ -328,6 +336,11 @@ class EventDetails(BaseModel):
             instance.actual_instance = ReferencedRepositoryUpdatedDetails.from_json(json_str)
             return instance
 
+        # check if data type is `RepositoryChangeDetails`
+        if _data_type == "RepositoryChange":
+            instance.actual_instance = RepositoryChangeDetails.from_json(json_str)
+            return instance
+
         # check if data type is `ResourceSyncCompletedDetails`
         if _data_type == "ResourceSyncCompleted":
             instance.actual_instance = ResourceSyncCompletedDetails.from_json(json_str)
@@ -341,6 +354,12 @@ class EventDetails(BaseModel):
         # deserialize data into ResourceUpdatedDetails
         try:
             instance.actual_instance = ResourceUpdatedDetails.from_json(json_str)
+            match += 1
+        except (ValidationError, ValueError) as e:
+            error_messages.append(str(e))
+        # deserialize data into RepositoryChangeDetails
+        try:
+            instance.actual_instance = RepositoryChangeDetails.from_json(json_str)
             match += 1
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
@@ -461,10 +480,10 @@ class EventDetails(BaseModel):
 
         if match > 1:
             # more than 1 match
-            raise ValueError("Multiple matches found when deserializing the JSON string into EventDetails with oneOf schemas: ApplicationLifecycleChangedDetails, DeltaGenerationProgressDetails, DependencyChangeDetectedDetails, DependencySyncProbeFailedDetails, DeviceMultipleOwnersDetectedDetails, DeviceMultipleOwnersResolvedDetails, DeviceOwnershipChangedDetails, DeviceVulnerabilityCveDetails, FleetRolloutBatchCompletedDetails, FleetRolloutBatchDispatchedDetails, FleetRolloutCompletedDetails, FleetRolloutDeviceSelectedDetails, FleetRolloutFailedDetails, FleetRolloutStartedDetails, InternalTaskFailedDetails, InternalTaskPermanentlyFailedDetails, PrepareDeltasDetails, ReferencedRepositoryUpdatedDetails, ResourceSyncCompletedDetails, ResourceUpdatedDetails. Details: " + ", ".join(error_messages))
+            raise ValueError("Multiple matches found when deserializing the JSON string into EventDetails with oneOf schemas: ApplicationLifecycleChangedDetails, DeltaGenerationProgressDetails, DependencyChangeDetectedDetails, DependencySyncProbeFailedDetails, DeviceMultipleOwnersDetectedDetails, DeviceMultipleOwnersResolvedDetails, DeviceOwnershipChangedDetails, DeviceVulnerabilityCveDetails, FleetRolloutBatchCompletedDetails, FleetRolloutBatchDispatchedDetails, FleetRolloutCompletedDetails, FleetRolloutDeviceSelectedDetails, FleetRolloutFailedDetails, FleetRolloutStartedDetails, InternalTaskFailedDetails, InternalTaskPermanentlyFailedDetails, PrepareDeltasDetails, ReferencedRepositoryUpdatedDetails, RepositoryChangeDetails, ResourceSyncCompletedDetails, ResourceUpdatedDetails. Details: " + ", ".join(error_messages))
         elif match == 0:
             # no match
-            raise ValueError("No match found when deserializing the JSON string into EventDetails with oneOf schemas: ApplicationLifecycleChangedDetails, DeltaGenerationProgressDetails, DependencyChangeDetectedDetails, DependencySyncProbeFailedDetails, DeviceMultipleOwnersDetectedDetails, DeviceMultipleOwnersResolvedDetails, DeviceOwnershipChangedDetails, DeviceVulnerabilityCveDetails, FleetRolloutBatchCompletedDetails, FleetRolloutBatchDispatchedDetails, FleetRolloutCompletedDetails, FleetRolloutDeviceSelectedDetails, FleetRolloutFailedDetails, FleetRolloutStartedDetails, InternalTaskFailedDetails, InternalTaskPermanentlyFailedDetails, PrepareDeltasDetails, ReferencedRepositoryUpdatedDetails, ResourceSyncCompletedDetails, ResourceUpdatedDetails. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when deserializing the JSON string into EventDetails with oneOf schemas: ApplicationLifecycleChangedDetails, DeltaGenerationProgressDetails, DependencyChangeDetectedDetails, DependencySyncProbeFailedDetails, DeviceMultipleOwnersDetectedDetails, DeviceMultipleOwnersResolvedDetails, DeviceOwnershipChangedDetails, DeviceVulnerabilityCveDetails, FleetRolloutBatchCompletedDetails, FleetRolloutBatchDispatchedDetails, FleetRolloutCompletedDetails, FleetRolloutDeviceSelectedDetails, FleetRolloutFailedDetails, FleetRolloutStartedDetails, InternalTaskFailedDetails, InternalTaskPermanentlyFailedDetails, PrepareDeltasDetails, ReferencedRepositoryUpdatedDetails, RepositoryChangeDetails, ResourceSyncCompletedDetails, ResourceUpdatedDetails. Details: " + ", ".join(error_messages))
         else:
             return instance
 
@@ -478,7 +497,7 @@ class EventDetails(BaseModel):
         else:
             return json.dumps(self.actual_instance)
 
-    def to_dict(self) -> Optional[Union[Dict[str, Any], ApplicationLifecycleChangedDetails, DeltaGenerationProgressDetails, DependencyChangeDetectedDetails, DependencySyncProbeFailedDetails, DeviceMultipleOwnersDetectedDetails, DeviceMultipleOwnersResolvedDetails, DeviceOwnershipChangedDetails, DeviceVulnerabilityCveDetails, FleetRolloutBatchCompletedDetails, FleetRolloutBatchDispatchedDetails, FleetRolloutCompletedDetails, FleetRolloutDeviceSelectedDetails, FleetRolloutFailedDetails, FleetRolloutStartedDetails, InternalTaskFailedDetails, InternalTaskPermanentlyFailedDetails, PrepareDeltasDetails, ReferencedRepositoryUpdatedDetails, ResourceSyncCompletedDetails, ResourceUpdatedDetails]]:
+    def to_dict(self) -> Optional[Union[Dict[str, Any], ApplicationLifecycleChangedDetails, DeltaGenerationProgressDetails, DependencyChangeDetectedDetails, DependencySyncProbeFailedDetails, DeviceMultipleOwnersDetectedDetails, DeviceMultipleOwnersResolvedDetails, DeviceOwnershipChangedDetails, DeviceVulnerabilityCveDetails, FleetRolloutBatchCompletedDetails, FleetRolloutBatchDispatchedDetails, FleetRolloutCompletedDetails, FleetRolloutDeviceSelectedDetails, FleetRolloutFailedDetails, FleetRolloutStartedDetails, InternalTaskFailedDetails, InternalTaskPermanentlyFailedDetails, PrepareDeltasDetails, ReferencedRepositoryUpdatedDetails, RepositoryChangeDetails, ResourceSyncCompletedDetails, ResourceUpdatedDetails]]:
         """Returns the dict representation of the actual instance"""
         if self.actual_instance is None:
             return None
@@ -497,4 +516,3 @@ from flightctl.models.internal_task_failed_details import InternalTaskFailedDeta
 from flightctl.models.internal_task_permanently_failed_details import InternalTaskPermanentlyFailedDetails
 # TODO: Rewrite to not use raise_errors
 EventDetails.model_rebuild(raise_errors=False)
-

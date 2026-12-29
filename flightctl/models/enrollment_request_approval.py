@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -30,7 +30,9 @@ class EnrollmentRequestApproval(BaseModel):
     labels: Optional[Dict[str, StrictStr]] = Field(default=None, description="Labels to set on the device. If replaceLabels is false (default), labels are merged with agent-provided labels from the enrollment request. If replaceLabels is true, labels are used as the complete final set ignoring agent-provided labels.")
     replace_labels: Optional[StrictBool] = Field(default=False, description="Controls whether labels are merged or replaced during approval. If false (default), labels are merged with agent-provided labels from the enrollment request. If true, labels are used as the complete final set and agent-provided labels are ignored.", alias="replaceLabels")
     approved: StrictBool = Field(description="Indicates whether the request has been approved.")
-    __properties: ClassVar[List[str]] = ["labels", "replaceLabels", "approved"]
+    resource_version: Optional[StrictStr] = Field(default=None, description="Expected EnrollmentRequest resource version. Required to explicitly approve a manually rejected request; for pending requests it prevents a decision that races another decision.", alias="resourceVersion")
+    reason: Optional[StrictStr] = Field(default=None, description="Actor-supplied reason of up to 1,024 characters, recorded in status.rejection.reason when rejecting an enrollment request. Defaults to \"Manually rejected\" when omitted or blank, and is only allowed when approved is false. The limit applies to the trimmed value.")
+    __properties: ClassVar[List[str]] = ["labels", "replaceLabels", "approved", "resourceVersion", "reason"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -85,8 +87,8 @@ class EnrollmentRequestApproval(BaseModel):
         _obj = cls.model_validate({
             "labels": obj.get("labels"),
             "replaceLabels": obj.get("replaceLabels") if obj.get("replaceLabels") is not None else False,
-            "approved": obj.get("approved")
+            "approved": obj.get("approved"),
+            "resourceVersion": obj.get("resourceVersion"),
+            "reason": obj.get("reason")
         })
         return _obj
-
-

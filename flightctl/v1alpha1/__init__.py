@@ -5,7 +5,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.  This API version (v1alpha1) contains alpha-stage resources that are subject to change. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.  This API version (v1alpha1) contains alpha-stage resources that are subject to change.
 
     The version of the OpenAPI document: v1alpha1
     Contact: team@flightctl.io
@@ -15,7 +15,7 @@
 """  # noqa: E501
 
 
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 
 # Define package exports
 __all__ = [
@@ -140,4 +140,3 @@ from flightctl.v1alpha1.models.vulnerability_list import VulnerabilityList as Vu
 from flightctl.v1alpha1.models.vulnerability_severity_summary import VulnerabilitySeveritySummary as VulnerabilitySeveritySummary
 from flightctl.v1alpha1.models.vulnerability_source import VulnerabilitySource as VulnerabilitySource
 from flightctl.v1alpha1.models.vulnerability_summary_response import VulnerabilitySummaryResponse as VulnerabilitySummaryResponse
-

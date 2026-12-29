@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -18,9 +18,11 @@ import pprint
 import re  # noqa: F401
 import json
 
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBytes, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from flightctl.models.condition import Condition
+from flightctl.models.enrollment_certificate_revocation import EnrollmentCertificateRevocation
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -28,9 +30,11 @@ class CertificateSigningRequestStatus(BaseModel):
     """
     Indicates approval/denial/failure status of the CSR, and contains the issued certificate if any exists.
     """ # noqa: E501
+    revocation: Optional[EnrollmentCertificateRevocation] = Field(default=None, description="Server-owned immutable enrollment credential revocation state.")
+    issued_at: Optional[datetime] = Field(default=None, description="Server-owned enrollment certificate publication time, immutable once published and unknown for historical issuance.", alias="issuedAt")
     certificate: Optional[Union[StrictBytes, StrictStr]] = Field(default=None, description="The issued signed certificate, immutable once populated.")
-    conditions: List[Condition] = Field(description="Conditions applied to the request. Known conditions are Approved, Denied, and Failed.")
-    __properties: ClassVar[List[str]] = ["certificate", "conditions"]
+    conditions: List[Condition] = Field(description="Conditions applied to the request. Known conditions are Approved, Denied, and Failed. A request is Pending when none of Approved, Denied, or Failed is True. TPMVerified is an independent condition and may be present while the request is pending. Failed can coexist with Approved when signing failed after approval.")
+    __properties: ClassVar[List[str]] = ["revocation", "issuedAt", "certificate", "conditions"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -62,8 +66,12 @@ class CertificateSigningRequestStatus(BaseModel):
         * `None` is only added to the output dict for nullable fields that
           were set at model initialization. Other fields with value `None`
           are ignored.
+        * OpenAPI `readOnly` fields are excluded.
+        * OpenAPI `readOnly` fields are excluded.
         """
         excluded_fields: Set[str] = set([
+            "revocation",
+            "issued_at",
         ])
 
         _dict = self.model_dump(
@@ -71,6 +79,9 @@ class CertificateSigningRequestStatus(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of revocation
+        if self.revocation:
+            _dict['revocation'] = self.revocation.to_dict()
         # override the default output from pydantic by calling `to_dict()` of each item in conditions (list)
         _items = []
         if self.conditions:
@@ -90,9 +101,9 @@ class CertificateSigningRequestStatus(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "revocation": EnrollmentCertificateRevocation.from_dict(obj["revocation"]) if obj.get("revocation") is not None else None,
+            "issuedAt": obj.get("issuedAt"),
             "certificate": obj.get("certificate"),
             "conditions": [Condition.from_dict(_item) for _item in obj["conditions"]] if obj.get("conditions") is not None else None
         })
         return _obj
-
-

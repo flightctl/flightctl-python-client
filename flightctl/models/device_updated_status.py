@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -29,7 +29,7 @@ class DeviceUpdatedStatus(BaseModel):
     Current status of the device update.
     """ # noqa: E501
     status: DeviceUpdatedStatusType
-    info: Optional[StrictStr] = Field(default=None, description="Human readable information about the last device update transition.")
+    info: Optional[StrictStr] = Field(default=None, description="Human-readable detail about the current update status or last update outcome, including an available failure explanation.")
     __properties: ClassVar[List[str]] = ["status", "info"]
 
     model_config = ConfigDict(
@@ -87,5 +87,3 @@ class DeviceUpdatedStatus(BaseModel):
             "info": obj.get("info")
         })
         return _obj
-
-

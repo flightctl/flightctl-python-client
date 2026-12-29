@@ -5,10 +5,10 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**detail_type** | **str** | The type of detail for discriminator purposes. | 
-**updated_fields** | **List[str]** | List of fields that were updated in the resource. | 
-**previous_owner** | **str** | The previous owner (if applicable). | [optional] 
-**new_owner** | **str** | The new owner (if applicable). | [optional] 
+**detail_type** | **str** | The type of detail for discriminator purposes. |
+**updated_fields** | [**List[ResourceUpdatedDetailsUpdatedFields]**](ResourceUpdatedDetailsUpdatedFields.md) | List of fields that were updated in the resource. |
+**previous_owner** | **str** | The previous owner (if applicable). | [optional]
+**new_owner** | **str** | The new owner (if applicable). | [optional]
 
 ## Example
 
@@ -28,5 +28,3 @@ resource_updated_details_dict = resource_updated_details_instance.to_dict()
 resource_updated_details_from_dict = ResourceUpdatedDetails.from_dict(resource_updated_details_dict)
 ```
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

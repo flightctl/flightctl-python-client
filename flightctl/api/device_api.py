@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -17,11 +17,12 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictBool, StrictStr, field_validator
-from typing import List, Optional
+from pydantic import Field, StrictBool, StrictBytes, StrictStr, field_validator
+from typing import List, Optional, Tuple, Union
 from typing_extensions import Annotated
 from flightctl.models.device import Device
 from flightctl.models.device_decommission import DeviceDecommission
+from flightctl.models.device_enrollment_credential_override_request import DeviceEnrollmentCredentialOverrideRequest
 from flightctl.models.device_last_seen import DeviceLastSeen
 from flightctl.models.device_list import DeviceList
 from flightctl.models.label_sync_provenance_list import LabelSyncProvenanceList
@@ -1492,13 +1493,13 @@ class DeviceApi:
             _path_params['appname'] = appname
         # process the query parameters
         if console_type is not None:
-            
+
             _query_params.append(('consoleType', console_type))
-            
+
         if force is not None:
-            
+
             _query_params.append(('force', force))
-            
+
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -2362,6 +2363,491 @@ class DeviceApi:
 
 
     @validate_call
+    def get_device_logs(
+        self,
+        name: Annotated[StrictStr, Field(description="The name of the Device resource to get logs for.")],
+        source: Annotated[StrictStr, Field(description="Which log source to read. The journal source accepts the units, priority, boot, sinceSeconds, sinceTime and untilTime parameters and rejects path; the file source accepts path and rejects the others.")],
+        units: Annotated[Optional[Annotated[List[Annotated[str, Field(min_length=1, strict=True, max_length=256)]], Field(max_length=128)]], Field(description="Systemd unit names, or patterns using the '*' and '?' wildcards, to filter journal entries by. Supply one repeated units parameter per pattern. Character classes are not supported: '[' and ']' are outside the accepted charset and are rejected. Permitted only when source is journal.")] = None,
+        priority: Annotated[Optional[StrictStr], Field(description="Lowest syslog severity to return. Entries of this severity and every more severe one are included. One of emergency, alert, critical, error, warning, notice, info or debug. Permitted only when source is journal.")] = None,
+        boot: Annotated[Optional[StrictStr], Field(description="Which boot to read the journal from. 'previous' returns data only on a Device whose journal persists across reboots; where it does not, the request fails with reason BootUnavailable. Permitted only when source is journal.")] = None,
+        path: Annotated[Optional[StrictStr], Field(description="Absolute path of the file to read. Must resolve within /var/log after lexical cleaning, with no '..' segment, no trailing '/' and no NUL byte, and must be at most 4096 bytes. Required when source is file, and rejected when source is journal. The length bound is stated here rather than as a schema facet so that every way a supplied path can be refused carries the same reason, SourceNotPermitted, decided together with the traversal and root checks; a schema facet would be reported ahead of them as a generic bad request instead. An omitted or empty path is an incomplete request and is reported as InvalidParameters.")] = None,
+        follow: Annotated[Optional[StrictBool], Field(description="Stream new log content as it is produced instead of returning a finite snapshot. Cannot be combined with lineOffset, because a live stream has no end to count back from.")] = None,
+        tail_lines: Annotated[Optional[Annotated[int, Field(strict=True, ge=1)]], Field(description="Maximum number of rendered logical content lines to return, counted from the end of the filtered result. For the journal source one entry may render as several lines, so this counts lines and not entries. When omitted the whole result is returned, subject to the service line cap.")] = None,
+        line_offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Offset in rendered logical content lines. With tailLines it is measured from the end of the result, so the window is the tailLines lines ending at that offset; without tailLines it is measured from the head, skipping that many lines. An offset at or beyond the end of the result is an empty success. Pages are evaluated independently, with no cursor or snapshot anchor.")] = None,
+        since_seconds: Annotated[Optional[Annotated[int, Field(strict=True, ge=1)]], Field(description="Return only entries from the last N seconds. Mutually exclusive with sinceTime. Permitted only when source is journal.")] = None,
+        since_time: Annotated[Optional[StrictStr], Field(description="Inclusive lower bound on entry timestamps, as an RFC 3339 instant. Mutually exclusive with sinceSeconds. Permitted only when source is journal.")] = None,
+        until_time: Annotated[Optional[StrictStr], Field(description="Inclusive upper bound on entry timestamps, as an RFC 3339 instant. Permitted only when source is journal.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> bytearray:
+        """get_device_logs
+
+        Retrieve logs from the Device. The request is served by the Device's agent over the agent API and requires the devices/logs permission, which is independent of devices/console.  The response body is newline-delimited JSON: one DeviceLogRecord object per line, with log content JSON-escaped so that embedded newlines do not break the framing. The response header is withheld until the agent's first message arrives, so a failure detected before any content has been sent is reported as an HTTP error status with a Status body. Once content has been sent the status is committed to 200, and a later failure is reported in band as a final DeviceLogRecord carrying a status.  A valid source with no matching content is a success, not an error: the response is 200 with a single record whose content is the empty string.
+
+        :param name: The name of the Device resource to get logs for. (required)
+        :type name: str
+        :param source: Which log source to read. The journal source accepts the units, priority, boot, sinceSeconds, sinceTime and untilTime parameters and rejects path; the file source accepts path and rejects the others. (required)
+        :type source: str
+        :param units: Systemd unit names, or patterns using the '*' and '?' wildcards, to filter journal entries by. Supply one repeated units parameter per pattern. Character classes are not supported: '[' and ']' are outside the accepted charset and are rejected. Permitted only when source is journal.
+        :type units: List[str]
+        :param priority: Lowest syslog severity to return. Entries of this severity and every more severe one are included. One of emergency, alert, critical, error, warning, notice, info or debug. Permitted only when source is journal.
+        :type priority: str
+        :param boot: Which boot to read the journal from. 'previous' returns data only on a Device whose journal persists across reboots; where it does not, the request fails with reason BootUnavailable. Permitted only when source is journal.
+        :type boot: str
+        :param path: Absolute path of the file to read. Must resolve within /var/log after lexical cleaning, with no '..' segment, no trailing '/' and no NUL byte, and must be at most 4096 bytes. Required when source is file, and rejected when source is journal. The length bound is stated here rather than as a schema facet so that every way a supplied path can be refused carries the same reason, SourceNotPermitted, decided together with the traversal and root checks; a schema facet would be reported ahead of them as a generic bad request instead. An omitted or empty path is an incomplete request and is reported as InvalidParameters.
+        :type path: str
+        :param follow: Stream new log content as it is produced instead of returning a finite snapshot. Cannot be combined with lineOffset, because a live stream has no end to count back from.
+        :type follow: bool
+        :param tail_lines: Maximum number of rendered logical content lines to return, counted from the end of the filtered result. For the journal source one entry may render as several lines, so this counts lines and not entries. When omitted the whole result is returned, subject to the service line cap.
+        :type tail_lines: int
+        :param line_offset: Offset in rendered logical content lines. With tailLines it is measured from the end of the result, so the window is the tailLines lines ending at that offset; without tailLines it is measured from the head, skipping that many lines. An offset at or beyond the end of the result is an empty success. Pages are evaluated independently, with no cursor or snapshot anchor.
+        :type line_offset: int
+        :param since_seconds: Return only entries from the last N seconds. Mutually exclusive with sinceTime. Permitted only when source is journal.
+        :type since_seconds: int
+        :param since_time: Inclusive lower bound on entry timestamps, as an RFC 3339 instant. Mutually exclusive with sinceSeconds. Permitted only when source is journal.
+        :type since_time: str
+        :param until_time: Inclusive upper bound on entry timestamps, as an RFC 3339 instant. Permitted only when source is journal.
+        :type until_time: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_device_logs_serialize(
+            name=name,
+            source=source,
+            units=units,
+            priority=priority,
+            boot=boot,
+            path=path,
+            follow=follow,
+            tail_lines=tail_lines,
+            line_offset=line_offset,
+            since_seconds=since_seconds,
+            since_time=since_time,
+            until_time=until_time,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "bytearray",
+            '400': "Status",
+            '401': "Status",
+            '403': "Status",
+            '404': "Status",
+            '413': "Status",
+            '422': "Status",
+            '429': "Status",
+            '500': "Status",
+            '501': "Status",
+            '502': "Status",
+            '503': "Status",
+            '504': "Status",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_device_logs_with_http_info(
+        self,
+        name: Annotated[StrictStr, Field(description="The name of the Device resource to get logs for.")],
+        source: Annotated[StrictStr, Field(description="Which log source to read. The journal source accepts the units, priority, boot, sinceSeconds, sinceTime and untilTime parameters and rejects path; the file source accepts path and rejects the others.")],
+        units: Annotated[Optional[Annotated[List[Annotated[str, Field(min_length=1, strict=True, max_length=256)]], Field(max_length=128)]], Field(description="Systemd unit names, or patterns using the '*' and '?' wildcards, to filter journal entries by. Supply one repeated units parameter per pattern. Character classes are not supported: '[' and ']' are outside the accepted charset and are rejected. Permitted only when source is journal.")] = None,
+        priority: Annotated[Optional[StrictStr], Field(description="Lowest syslog severity to return. Entries of this severity and every more severe one are included. One of emergency, alert, critical, error, warning, notice, info or debug. Permitted only when source is journal.")] = None,
+        boot: Annotated[Optional[StrictStr], Field(description="Which boot to read the journal from. 'previous' returns data only on a Device whose journal persists across reboots; where it does not, the request fails with reason BootUnavailable. Permitted only when source is journal.")] = None,
+        path: Annotated[Optional[StrictStr], Field(description="Absolute path of the file to read. Must resolve within /var/log after lexical cleaning, with no '..' segment, no trailing '/' and no NUL byte, and must be at most 4096 bytes. Required when source is file, and rejected when source is journal. The length bound is stated here rather than as a schema facet so that every way a supplied path can be refused carries the same reason, SourceNotPermitted, decided together with the traversal and root checks; a schema facet would be reported ahead of them as a generic bad request instead. An omitted or empty path is an incomplete request and is reported as InvalidParameters.")] = None,
+        follow: Annotated[Optional[StrictBool], Field(description="Stream new log content as it is produced instead of returning a finite snapshot. Cannot be combined with lineOffset, because a live stream has no end to count back from.")] = None,
+        tail_lines: Annotated[Optional[Annotated[int, Field(strict=True, ge=1)]], Field(description="Maximum number of rendered logical content lines to return, counted from the end of the filtered result. For the journal source one entry may render as several lines, so this counts lines and not entries. When omitted the whole result is returned, subject to the service line cap.")] = None,
+        line_offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Offset in rendered logical content lines. With tailLines it is measured from the end of the result, so the window is the tailLines lines ending at that offset; without tailLines it is measured from the head, skipping that many lines. An offset at or beyond the end of the result is an empty success. Pages are evaluated independently, with no cursor or snapshot anchor.")] = None,
+        since_seconds: Annotated[Optional[Annotated[int, Field(strict=True, ge=1)]], Field(description="Return only entries from the last N seconds. Mutually exclusive with sinceTime. Permitted only when source is journal.")] = None,
+        since_time: Annotated[Optional[StrictStr], Field(description="Inclusive lower bound on entry timestamps, as an RFC 3339 instant. Mutually exclusive with sinceSeconds. Permitted only when source is journal.")] = None,
+        until_time: Annotated[Optional[StrictStr], Field(description="Inclusive upper bound on entry timestamps, as an RFC 3339 instant. Permitted only when source is journal.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[bytearray]:
+        """get_device_logs
+
+        Retrieve logs from the Device. The request is served by the Device's agent over the agent API and requires the devices/logs permission, which is independent of devices/console.  The response body is newline-delimited JSON: one DeviceLogRecord object per line, with log content JSON-escaped so that embedded newlines do not break the framing. The response header is withheld until the agent's first message arrives, so a failure detected before any content has been sent is reported as an HTTP error status with a Status body. Once content has been sent the status is committed to 200, and a later failure is reported in band as a final DeviceLogRecord carrying a status.  A valid source with no matching content is a success, not an error: the response is 200 with a single record whose content is the empty string.
+
+        :param name: The name of the Device resource to get logs for. (required)
+        :type name: str
+        :param source: Which log source to read. The journal source accepts the units, priority, boot, sinceSeconds, sinceTime and untilTime parameters and rejects path; the file source accepts path and rejects the others. (required)
+        :type source: str
+        :param units: Systemd unit names, or patterns using the '*' and '?' wildcards, to filter journal entries by. Supply one repeated units parameter per pattern. Character classes are not supported: '[' and ']' are outside the accepted charset and are rejected. Permitted only when source is journal.
+        :type units: List[str]
+        :param priority: Lowest syslog severity to return. Entries of this severity and every more severe one are included. One of emergency, alert, critical, error, warning, notice, info or debug. Permitted only when source is journal.
+        :type priority: str
+        :param boot: Which boot to read the journal from. 'previous' returns data only on a Device whose journal persists across reboots; where it does not, the request fails with reason BootUnavailable. Permitted only when source is journal.
+        :type boot: str
+        :param path: Absolute path of the file to read. Must resolve within /var/log after lexical cleaning, with no '..' segment, no trailing '/' and no NUL byte, and must be at most 4096 bytes. Required when source is file, and rejected when source is journal. The length bound is stated here rather than as a schema facet so that every way a supplied path can be refused carries the same reason, SourceNotPermitted, decided together with the traversal and root checks; a schema facet would be reported ahead of them as a generic bad request instead. An omitted or empty path is an incomplete request and is reported as InvalidParameters.
+        :type path: str
+        :param follow: Stream new log content as it is produced instead of returning a finite snapshot. Cannot be combined with lineOffset, because a live stream has no end to count back from.
+        :type follow: bool
+        :param tail_lines: Maximum number of rendered logical content lines to return, counted from the end of the filtered result. For the journal source one entry may render as several lines, so this counts lines and not entries. When omitted the whole result is returned, subject to the service line cap.
+        :type tail_lines: int
+        :param line_offset: Offset in rendered logical content lines. With tailLines it is measured from the end of the result, so the window is the tailLines lines ending at that offset; without tailLines it is measured from the head, skipping that many lines. An offset at or beyond the end of the result is an empty success. Pages are evaluated independently, with no cursor or snapshot anchor.
+        :type line_offset: int
+        :param since_seconds: Return only entries from the last N seconds. Mutually exclusive with sinceTime. Permitted only when source is journal.
+        :type since_seconds: int
+        :param since_time: Inclusive lower bound on entry timestamps, as an RFC 3339 instant. Mutually exclusive with sinceSeconds. Permitted only when source is journal.
+        :type since_time: str
+        :param until_time: Inclusive upper bound on entry timestamps, as an RFC 3339 instant. Permitted only when source is journal.
+        :type until_time: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_device_logs_serialize(
+            name=name,
+            source=source,
+            units=units,
+            priority=priority,
+            boot=boot,
+            path=path,
+            follow=follow,
+            tail_lines=tail_lines,
+            line_offset=line_offset,
+            since_seconds=since_seconds,
+            since_time=since_time,
+            until_time=until_time,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "bytearray",
+            '400': "Status",
+            '401': "Status",
+            '403': "Status",
+            '404': "Status",
+            '413': "Status",
+            '422': "Status",
+            '429': "Status",
+            '500': "Status",
+            '501': "Status",
+            '502': "Status",
+            '503': "Status",
+            '504': "Status",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_device_logs_without_preload_content(
+        self,
+        name: Annotated[StrictStr, Field(description="The name of the Device resource to get logs for.")],
+        source: Annotated[StrictStr, Field(description="Which log source to read. The journal source accepts the units, priority, boot, sinceSeconds, sinceTime and untilTime parameters and rejects path; the file source accepts path and rejects the others.")],
+        units: Annotated[Optional[Annotated[List[Annotated[str, Field(min_length=1, strict=True, max_length=256)]], Field(max_length=128)]], Field(description="Systemd unit names, or patterns using the '*' and '?' wildcards, to filter journal entries by. Supply one repeated units parameter per pattern. Character classes are not supported: '[' and ']' are outside the accepted charset and are rejected. Permitted only when source is journal.")] = None,
+        priority: Annotated[Optional[StrictStr], Field(description="Lowest syslog severity to return. Entries of this severity and every more severe one are included. One of emergency, alert, critical, error, warning, notice, info or debug. Permitted only when source is journal.")] = None,
+        boot: Annotated[Optional[StrictStr], Field(description="Which boot to read the journal from. 'previous' returns data only on a Device whose journal persists across reboots; where it does not, the request fails with reason BootUnavailable. Permitted only when source is journal.")] = None,
+        path: Annotated[Optional[StrictStr], Field(description="Absolute path of the file to read. Must resolve within /var/log after lexical cleaning, with no '..' segment, no trailing '/' and no NUL byte, and must be at most 4096 bytes. Required when source is file, and rejected when source is journal. The length bound is stated here rather than as a schema facet so that every way a supplied path can be refused carries the same reason, SourceNotPermitted, decided together with the traversal and root checks; a schema facet would be reported ahead of them as a generic bad request instead. An omitted or empty path is an incomplete request and is reported as InvalidParameters.")] = None,
+        follow: Annotated[Optional[StrictBool], Field(description="Stream new log content as it is produced instead of returning a finite snapshot. Cannot be combined with lineOffset, because a live stream has no end to count back from.")] = None,
+        tail_lines: Annotated[Optional[Annotated[int, Field(strict=True, ge=1)]], Field(description="Maximum number of rendered logical content lines to return, counted from the end of the filtered result. For the journal source one entry may render as several lines, so this counts lines and not entries. When omitted the whole result is returned, subject to the service line cap.")] = None,
+        line_offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Offset in rendered logical content lines. With tailLines it is measured from the end of the result, so the window is the tailLines lines ending at that offset; without tailLines it is measured from the head, skipping that many lines. An offset at or beyond the end of the result is an empty success. Pages are evaluated independently, with no cursor or snapshot anchor.")] = None,
+        since_seconds: Annotated[Optional[Annotated[int, Field(strict=True, ge=1)]], Field(description="Return only entries from the last N seconds. Mutually exclusive with sinceTime. Permitted only when source is journal.")] = None,
+        since_time: Annotated[Optional[StrictStr], Field(description="Inclusive lower bound on entry timestamps, as an RFC 3339 instant. Mutually exclusive with sinceSeconds. Permitted only when source is journal.")] = None,
+        until_time: Annotated[Optional[StrictStr], Field(description="Inclusive upper bound on entry timestamps, as an RFC 3339 instant. Permitted only when source is journal.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """get_device_logs
+
+        Retrieve logs from the Device. The request is served by the Device's agent over the agent API and requires the devices/logs permission, which is independent of devices/console.  The response body is newline-delimited JSON: one DeviceLogRecord object per line, with log content JSON-escaped so that embedded newlines do not break the framing. The response header is withheld until the agent's first message arrives, so a failure detected before any content has been sent is reported as an HTTP error status with a Status body. Once content has been sent the status is committed to 200, and a later failure is reported in band as a final DeviceLogRecord carrying a status.  A valid source with no matching content is a success, not an error: the response is 200 with a single record whose content is the empty string.
+
+        :param name: The name of the Device resource to get logs for. (required)
+        :type name: str
+        :param source: Which log source to read. The journal source accepts the units, priority, boot, sinceSeconds, sinceTime and untilTime parameters and rejects path; the file source accepts path and rejects the others. (required)
+        :type source: str
+        :param units: Systemd unit names, or patterns using the '*' and '?' wildcards, to filter journal entries by. Supply one repeated units parameter per pattern. Character classes are not supported: '[' and ']' are outside the accepted charset and are rejected. Permitted only when source is journal.
+        :type units: List[str]
+        :param priority: Lowest syslog severity to return. Entries of this severity and every more severe one are included. One of emergency, alert, critical, error, warning, notice, info or debug. Permitted only when source is journal.
+        :type priority: str
+        :param boot: Which boot to read the journal from. 'previous' returns data only on a Device whose journal persists across reboots; where it does not, the request fails with reason BootUnavailable. Permitted only when source is journal.
+        :type boot: str
+        :param path: Absolute path of the file to read. Must resolve within /var/log after lexical cleaning, with no '..' segment, no trailing '/' and no NUL byte, and must be at most 4096 bytes. Required when source is file, and rejected when source is journal. The length bound is stated here rather than as a schema facet so that every way a supplied path can be refused carries the same reason, SourceNotPermitted, decided together with the traversal and root checks; a schema facet would be reported ahead of them as a generic bad request instead. An omitted or empty path is an incomplete request and is reported as InvalidParameters.
+        :type path: str
+        :param follow: Stream new log content as it is produced instead of returning a finite snapshot. Cannot be combined with lineOffset, because a live stream has no end to count back from.
+        :type follow: bool
+        :param tail_lines: Maximum number of rendered logical content lines to return, counted from the end of the filtered result. For the journal source one entry may render as several lines, so this counts lines and not entries. When omitted the whole result is returned, subject to the service line cap.
+        :type tail_lines: int
+        :param line_offset: Offset in rendered logical content lines. With tailLines it is measured from the end of the result, so the window is the tailLines lines ending at that offset; without tailLines it is measured from the head, skipping that many lines. An offset at or beyond the end of the result is an empty success. Pages are evaluated independently, with no cursor or snapshot anchor.
+        :type line_offset: int
+        :param since_seconds: Return only entries from the last N seconds. Mutually exclusive with sinceTime. Permitted only when source is journal.
+        :type since_seconds: int
+        :param since_time: Inclusive lower bound on entry timestamps, as an RFC 3339 instant. Mutually exclusive with sinceSeconds. Permitted only when source is journal.
+        :type since_time: str
+        :param until_time: Inclusive upper bound on entry timestamps, as an RFC 3339 instant. Permitted only when source is journal.
+        :type until_time: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_device_logs_serialize(
+            name=name,
+            source=source,
+            units=units,
+            priority=priority,
+            boot=boot,
+            path=path,
+            follow=follow,
+            tail_lines=tail_lines,
+            line_offset=line_offset,
+            since_seconds=since_seconds,
+            since_time=since_time,
+            until_time=until_time,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "bytearray",
+            '400': "Status",
+            '401': "Status",
+            '403': "Status",
+            '404': "Status",
+            '413': "Status",
+            '422': "Status",
+            '429': "Status",
+            '500': "Status",
+            '501': "Status",
+            '502': "Status",
+            '503': "Status",
+            '504': "Status",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_device_logs_serialize(
+        self,
+        name,
+        source,
+        units,
+        priority,
+        boot,
+        path,
+        follow,
+        tail_lines,
+        line_offset,
+        since_seconds,
+        since_time,
+        until_time,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+            'units': 'multi',
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if name is not None:
+            _path_params['name'] = name
+        # process the query parameters
+        if source is not None:
+
+            _query_params.append(('source', source))
+
+        if units is not None:
+
+            _query_params.append(('units', units))
+
+        if priority is not None:
+
+            _query_params.append(('priority', priority))
+
+        if boot is not None:
+
+            _query_params.append(('boot', boot))
+
+        if path is not None:
+
+            _query_params.append(('path', path))
+
+        if follow is not None:
+
+            _query_params.append(('follow', follow))
+
+        if tail_lines is not None:
+
+            _query_params.append(('tailLines', tail_lines))
+
+        if line_offset is not None:
+
+            _query_params.append(('lineOffset', line_offset))
+
+        if since_seconds is not None:
+
+            _query_params.append(('sinceSeconds', since_seconds))
+
+        if since_time is not None:
+
+            _query_params.append(('sinceTime', since_time))
+
+        if until_time is not None:
+
+            _query_params.append(('untilTime', until_time))
+
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/jsonl',
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/devices/{name}/logs',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_device_status(
         self,
         name: Annotated[StrictStr, Field(description="The name of the Device resource to get.")],
@@ -2698,6 +3184,7 @@ class DeviceApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "Device",
+            '202': "Device",
             '204': None,
             '400': "Status",
             '401': "Status",
@@ -2777,6 +3264,7 @@ class DeviceApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "Device",
+            '202': "Device",
             '204': None,
             '400': "Status",
             '401': "Status",
@@ -2856,6 +3344,7 @@ class DeviceApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "Device",
+            '202': "Device",
             '204': None,
             '400': "Status",
             '401': "Status",
@@ -2901,9 +3390,9 @@ class DeviceApi:
             _path_params['name'] = name
         # process the query parameters
         if known_rendered_version is not None:
-            
+
             _query_params.append(('knownRenderedVersion', known_rendered_version))
-            
+
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -2945,7 +3434,7 @@ class DeviceApi:
         self,
         var_continue: Annotated[Optional[StrictStr], Field(description="An optional parameter to query more results from the server. The value of the paramter must match the value of the 'continue' field in the previous list response.")] = None,
         label_selector: Annotated[Optional[StrictStr], Field(description="A selector to restrict the list of returned objects by their labels. Defaults to everything.")] = None,
-        field_selector: Annotated[Optional[StrictStr], Field(description="A selector to restrict the list of returned objects by their fields, supporting operators like '=', '==', and '!=' (e.g., \"key1=value1,key2!=value2\").")] = None,
+        field_selector: Annotated[Optional[StrictStr], Field(description="A selector to restrict the list of returned devices by their fields. The query-only status.updateStage field accepts equality or an in set with Downloading, Staged, Applying, Rebooting, RollingBack, or Unavailable. It selects the active stage before pagination; devices disconnected beyond the timeout are excluded even if their last reported status and condition match. Rebooting requires the agent's rebootDirectionSupported capability. status.updated.status=Updating continues to select all updating devices.")] = None,
         limit: Annotated[Optional[Annotated[int, Field(le=1000, strict=True, ge=0)]], Field(description="The maximum number of results returned in the list response. The server will set the 'continue' field in the list response if more results exist. The continue value may then be specified as parameter in a subsequent query.")] = None,
         summary_only: Annotated[Optional[StrictBool], Field(description="A boolean flag to include only a summary of the devices. When set to true, the response will contain only the summary information. Only the 'owner' and 'labelSelector' parameters are supported when 'summaryOnly' is true.")] = None,
         cve_id: Annotated[Optional[Annotated[str, Field(strict=True, max_length=64)]], Field(description="Filter devices by CVE ID. Only returns devices whose OS image digest has the specified vulnerability. Must be a MITRE-style identifier (CVE-YYYY-sequence, e.g. CVE-2024-12345).")] = None,
@@ -2970,7 +3459,7 @@ class DeviceApi:
         :type var_continue: str
         :param label_selector: A selector to restrict the list of returned objects by their labels. Defaults to everything.
         :type label_selector: str
-        :param field_selector: A selector to restrict the list of returned objects by their fields, supporting operators like '=', '==', and '!=' (e.g., \"key1=value1,key2!=value2\").
+        :param field_selector: A selector to restrict the list of returned devices by their fields. The query-only status.updateStage field accepts equality or an in set with Downloading, Staged, Applying, Rebooting, RollingBack, or Unavailable. It selects the active stage before pagination; devices disconnected beyond the timeout are excluded even if their last reported status and condition match. Rebooting requires the agent's rebootDirectionSupported capability. status.updated.status=Updating continues to select all updating devices.
         :type field_selector: str
         :param limit: The maximum number of results returned in the list response. The server will set the 'continue' field in the list response if more results exist. The continue value may then be specified as parameter in a subsequent query.
         :type limit: int
@@ -3037,7 +3526,7 @@ class DeviceApi:
         self,
         var_continue: Annotated[Optional[StrictStr], Field(description="An optional parameter to query more results from the server. The value of the paramter must match the value of the 'continue' field in the previous list response.")] = None,
         label_selector: Annotated[Optional[StrictStr], Field(description="A selector to restrict the list of returned objects by their labels. Defaults to everything.")] = None,
-        field_selector: Annotated[Optional[StrictStr], Field(description="A selector to restrict the list of returned objects by their fields, supporting operators like '=', '==', and '!=' (e.g., \"key1=value1,key2!=value2\").")] = None,
+        field_selector: Annotated[Optional[StrictStr], Field(description="A selector to restrict the list of returned devices by their fields. The query-only status.updateStage field accepts equality or an in set with Downloading, Staged, Applying, Rebooting, RollingBack, or Unavailable. It selects the active stage before pagination; devices disconnected beyond the timeout are excluded even if their last reported status and condition match. Rebooting requires the agent's rebootDirectionSupported capability. status.updated.status=Updating continues to select all updating devices.")] = None,
         limit: Annotated[Optional[Annotated[int, Field(le=1000, strict=True, ge=0)]], Field(description="The maximum number of results returned in the list response. The server will set the 'continue' field in the list response if more results exist. The continue value may then be specified as parameter in a subsequent query.")] = None,
         summary_only: Annotated[Optional[StrictBool], Field(description="A boolean flag to include only a summary of the devices. When set to true, the response will contain only the summary information. Only the 'owner' and 'labelSelector' parameters are supported when 'summaryOnly' is true.")] = None,
         cve_id: Annotated[Optional[Annotated[str, Field(strict=True, max_length=64)]], Field(description="Filter devices by CVE ID. Only returns devices whose OS image digest has the specified vulnerability. Must be a MITRE-style identifier (CVE-YYYY-sequence, e.g. CVE-2024-12345).")] = None,
@@ -3062,7 +3551,7 @@ class DeviceApi:
         :type var_continue: str
         :param label_selector: A selector to restrict the list of returned objects by their labels. Defaults to everything.
         :type label_selector: str
-        :param field_selector: A selector to restrict the list of returned objects by their fields, supporting operators like '=', '==', and '!=' (e.g., \"key1=value1,key2!=value2\").
+        :param field_selector: A selector to restrict the list of returned devices by their fields. The query-only status.updateStage field accepts equality or an in set with Downloading, Staged, Applying, Rebooting, RollingBack, or Unavailable. It selects the active stage before pagination; devices disconnected beyond the timeout are excluded even if their last reported status and condition match. Rebooting requires the agent's rebootDirectionSupported capability. status.updated.status=Updating continues to select all updating devices.
         :type field_selector: str
         :param limit: The maximum number of results returned in the list response. The server will set the 'continue' field in the list response if more results exist. The continue value may then be specified as parameter in a subsequent query.
         :type limit: int
@@ -3129,7 +3618,7 @@ class DeviceApi:
         self,
         var_continue: Annotated[Optional[StrictStr], Field(description="An optional parameter to query more results from the server. The value of the paramter must match the value of the 'continue' field in the previous list response.")] = None,
         label_selector: Annotated[Optional[StrictStr], Field(description="A selector to restrict the list of returned objects by their labels. Defaults to everything.")] = None,
-        field_selector: Annotated[Optional[StrictStr], Field(description="A selector to restrict the list of returned objects by their fields, supporting operators like '=', '==', and '!=' (e.g., \"key1=value1,key2!=value2\").")] = None,
+        field_selector: Annotated[Optional[StrictStr], Field(description="A selector to restrict the list of returned devices by their fields. The query-only status.updateStage field accepts equality or an in set with Downloading, Staged, Applying, Rebooting, RollingBack, or Unavailable. It selects the active stage before pagination; devices disconnected beyond the timeout are excluded even if their last reported status and condition match. Rebooting requires the agent's rebootDirectionSupported capability. status.updated.status=Updating continues to select all updating devices.")] = None,
         limit: Annotated[Optional[Annotated[int, Field(le=1000, strict=True, ge=0)]], Field(description="The maximum number of results returned in the list response. The server will set the 'continue' field in the list response if more results exist. The continue value may then be specified as parameter in a subsequent query.")] = None,
         summary_only: Annotated[Optional[StrictBool], Field(description="A boolean flag to include only a summary of the devices. When set to true, the response will contain only the summary information. Only the 'owner' and 'labelSelector' parameters are supported when 'summaryOnly' is true.")] = None,
         cve_id: Annotated[Optional[Annotated[str, Field(strict=True, max_length=64)]], Field(description="Filter devices by CVE ID. Only returns devices whose OS image digest has the specified vulnerability. Must be a MITRE-style identifier (CVE-YYYY-sequence, e.g. CVE-2024-12345).")] = None,
@@ -3154,7 +3643,7 @@ class DeviceApi:
         :type var_continue: str
         :param label_selector: A selector to restrict the list of returned objects by their labels. Defaults to everything.
         :type label_selector: str
-        :param field_selector: A selector to restrict the list of returned objects by their fields, supporting operators like '=', '==', and '!=' (e.g., \"key1=value1,key2!=value2\").
+        :param field_selector: A selector to restrict the list of returned devices by their fields. The query-only status.updateStage field accepts equality or an in set with Downloading, Staged, Applying, Rebooting, RollingBack, or Unavailable. It selects the active stage before pagination; devices disconnected beyond the timeout are excluded even if their last reported status and condition match. Rebooting requires the agent's rebootDirectionSupported capability. status.updated.status=Updating continues to select all updating devices.
         :type field_selector: str
         :param limit: The maximum number of results returned in the list response. The server will set the 'continue' field in the list response if more results exist. The continue value may then be specified as parameter in a subsequent query.
         :type limit: int
@@ -3287,6 +3776,318 @@ class DeviceApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/devices',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def override_device_enrollment_credential(
+        self,
+        name: Annotated[StrictStr, Field(description="The name of the Device resource.")],
+        device_enrollment_credential_override_request: DeviceEnrollmentCredentialOverrideRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> Device:
+        """override_device_enrollment_credential
+
+        Dismiss the revoked enrollment credential flag on one device and record the administrator's reason.
+
+        :param name: The name of the Device resource. (required)
+        :type name: str
+        :param device_enrollment_credential_override_request: (required)
+        :type device_enrollment_credential_override_request: DeviceEnrollmentCredentialOverrideRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._override_device_enrollment_credential_serialize(
+            name=name,
+            device_enrollment_credential_override_request=device_enrollment_credential_override_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "Device",
+            '400': "Status",
+            '401': "Status",
+            '403': "Status",
+            '404': "Status",
+            '409': "Status",
+            '429': "Status",
+            '500': "Status",
+            '503': "Status",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def override_device_enrollment_credential_with_http_info(
+        self,
+        name: Annotated[StrictStr, Field(description="The name of the Device resource.")],
+        device_enrollment_credential_override_request: DeviceEnrollmentCredentialOverrideRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[Device]:
+        """override_device_enrollment_credential
+
+        Dismiss the revoked enrollment credential flag on one device and record the administrator's reason.
+
+        :param name: The name of the Device resource. (required)
+        :type name: str
+        :param device_enrollment_credential_override_request: (required)
+        :type device_enrollment_credential_override_request: DeviceEnrollmentCredentialOverrideRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._override_device_enrollment_credential_serialize(
+            name=name,
+            device_enrollment_credential_override_request=device_enrollment_credential_override_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "Device",
+            '400': "Status",
+            '401': "Status",
+            '403': "Status",
+            '404': "Status",
+            '409': "Status",
+            '429': "Status",
+            '500': "Status",
+            '503': "Status",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def override_device_enrollment_credential_without_preload_content(
+        self,
+        name: Annotated[StrictStr, Field(description="The name of the Device resource.")],
+        device_enrollment_credential_override_request: DeviceEnrollmentCredentialOverrideRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """override_device_enrollment_credential
+
+        Dismiss the revoked enrollment credential flag on one device and record the administrator's reason.
+
+        :param name: The name of the Device resource. (required)
+        :type name: str
+        :param device_enrollment_credential_override_request: (required)
+        :type device_enrollment_credential_override_request: DeviceEnrollmentCredentialOverrideRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._override_device_enrollment_credential_serialize(
+            name=name,
+            device_enrollment_credential_override_request=device_enrollment_credential_override_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "Device",
+            '400': "Status",
+            '401': "Status",
+            '403': "Status",
+            '404': "Status",
+            '409': "Status",
+            '429': "Status",
+            '500': "Status",
+            '503': "Status",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _override_device_enrollment_credential_serialize(
+        self,
+        name,
+        device_enrollment_credential_override_request,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if name is not None:
+            _path_params['name'] = name
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if device_enrollment_credential_override_request is not None:
+            _body_params = device_enrollment_credential_override_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/devices/{name}/enrollmentcredential/override',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -3959,6 +4760,7 @@ class DeviceApi:
             '401': "Status",
             '403': "Status",
             '404': "Status",
+            '409': "Status",
             '429': "Status",
             '503': "Status",
         }
@@ -4036,6 +4838,7 @@ class DeviceApi:
             '401': "Status",
             '403': "Status",
             '404': "Status",
+            '409': "Status",
             '429': "Status",
             '503': "Status",
         }
@@ -4113,6 +4916,7 @@ class DeviceApi:
             '401': "Status",
             '403': "Status",
             '404': "Status",
+            '409': "Status",
             '429': "Status",
             '503': "Status",
         }
@@ -4844,7 +5648,7 @@ class DeviceApi:
     ) -> Device:
         """restart_device_application
 
-        Restart an application on this device. Sets a device-level restartGeneration override (independent of the application's declarative spec, fleet template or standalone device); the control plane computes the next generation, and the agent restarts the application using the type-appropriate restart operation when it observes the change. The override is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. Only meaningful while the application's desired state is \"running\". 
+        Restart an application on this device. Sets a device-level restartGeneration override (independent of the application's declarative spec, fleet template or standalone device); the control plane computes the next generation, and the agent restarts the application using the type-appropriate restart operation when it observes the change. The override is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. Only meaningful while the application's desired state is \"running\".
 
         :param name: The name of the Device resource. (required)
         :type name: str
@@ -4922,7 +5726,7 @@ class DeviceApi:
     ) -> ApiResponse[Device]:
         """restart_device_application
 
-        Restart an application on this device. Sets a device-level restartGeneration override (independent of the application's declarative spec, fleet template or standalone device); the control plane computes the next generation, and the agent restarts the application using the type-appropriate restart operation when it observes the change. The override is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. Only meaningful while the application's desired state is \"running\". 
+        Restart an application on this device. Sets a device-level restartGeneration override (independent of the application's declarative spec, fleet template or standalone device); the control plane computes the next generation, and the agent restarts the application using the type-appropriate restart operation when it observes the change. The override is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. Only meaningful while the application's desired state is \"running\".
 
         :param name: The name of the Device resource. (required)
         :type name: str
@@ -5000,7 +5804,7 @@ class DeviceApi:
     ) -> RESTResponseType:
         """restart_device_application
 
-        Restart an application on this device. Sets a device-level restartGeneration override (independent of the application's declarative spec, fleet template or standalone device); the control plane computes the next generation, and the agent restarts the application using the type-appropriate restart operation when it observes the change. The override is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. Only meaningful while the application's desired state is \"running\". 
+        Restart an application on this device. Sets a device-level restartGeneration override (independent of the application's declarative spec, fleet template or standalone device); the control plane computes the next generation, and the agent restarts the application using the type-appropriate restart operation when it observes the change. The override is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. Only meaningful while the application's desired state is \"running\".
 
         :param name: The name of the Device resource. (required)
         :type name: str
@@ -5140,7 +5944,7 @@ class DeviceApi:
     ) -> Device:
         """start_device_application
 
-        Start an application on this device. Sets a device-level lifecycle override (independent of the application's declarative spec, fleet template or standalone device) that is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. If the application is also owned by a fleet with its own stop/start default for this application, whichever of the two actions was issued most recently takes effect. 
+        Start an application on this device. Sets a device-level lifecycle override (independent of the application's declarative spec, fleet template or standalone device) that is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. If the application is also owned by a fleet with its own stop/start default for this application, whichever of the two actions was issued most recently takes effect.
 
         :param name: The name of the Device resource. (required)
         :type name: str
@@ -5218,7 +6022,7 @@ class DeviceApi:
     ) -> ApiResponse[Device]:
         """start_device_application
 
-        Start an application on this device. Sets a device-level lifecycle override (independent of the application's declarative spec, fleet template or standalone device) that is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. If the application is also owned by a fleet with its own stop/start default for this application, whichever of the two actions was issued most recently takes effect. 
+        Start an application on this device. Sets a device-level lifecycle override (independent of the application's declarative spec, fleet template or standalone device) that is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. If the application is also owned by a fleet with its own stop/start default for this application, whichever of the two actions was issued most recently takes effect.
 
         :param name: The name of the Device resource. (required)
         :type name: str
@@ -5296,7 +6100,7 @@ class DeviceApi:
     ) -> RESTResponseType:
         """start_device_application
 
-        Start an application on this device. Sets a device-level lifecycle override (independent of the application's declarative spec, fleet template or standalone device) that is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. If the application is also owned by a fleet with its own stop/start default for this application, whichever of the two actions was issued most recently takes effect. 
+        Start an application on this device. Sets a device-level lifecycle override (independent of the application's declarative spec, fleet template or standalone device) that is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. If the application is also owned by a fleet with its own stop/start default for this application, whichever of the two actions was issued most recently takes effect.
 
         :param name: The name of the Device resource. (required)
         :type name: str
@@ -5436,7 +6240,7 @@ class DeviceApi:
     ) -> Device:
         """stop_device_application
 
-        Stop an application on this device. Sets a device-level lifecycle override (independent of the application's declarative spec, fleet template or standalone device) that is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. 
+        Stop an application on this device. Sets a device-level lifecycle override (independent of the application's declarative spec, fleet template or standalone device) that is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec.
 
         :param name: The name of the Device resource. (required)
         :type name: str
@@ -5514,7 +6318,7 @@ class DeviceApi:
     ) -> ApiResponse[Device]:
         """stop_device_application
 
-        Stop an application on this device. Sets a device-level lifecycle override (independent of the application's declarative spec, fleet template or standalone device) that is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. 
+        Stop an application on this device. Sets a device-level lifecycle override (independent of the application's declarative spec, fleet template or standalone device) that is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec.
 
         :param name: The name of the Device resource. (required)
         :type name: str
@@ -5592,7 +6396,7 @@ class DeviceApi:
     ) -> RESTResponseType:
         """stop_device_application
 
-        Stop an application on this device. Sets a device-level lifecycle override (independent of the application's declarative spec, fleet template or standalone device) that is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec. 
+        Stop an application on this device. Sets a device-level lifecycle override (independent of the application's declarative spec, fleet template or standalone device) that is applied on top of the rendered application spec at render time and survives fleet template rollouts, since it is never stored as part of the device's spec.
 
         :param name: The name of the Device resource. (required)
         :type name: str
@@ -5708,5 +6512,3 @@ class DeviceApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-

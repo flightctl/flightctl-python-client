@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -109,6 +109,7 @@ class EnrollmentrequestApi:
             '401': "Status",
             '403': "Status",
             '404': "Status",
+            '409': "Status",
             '429': "Status",
             '503': "Status",
         }
@@ -186,6 +187,7 @@ class EnrollmentrequestApi:
             '401': "Status",
             '403': "Status",
             '404': "Status",
+            '409': "Status",
             '429': "Status",
             '503': "Status",
         }
@@ -263,6 +265,7 @@ class EnrollmentrequestApi:
             '401': "Status",
             '403': "Status",
             '404': "Status",
+            '409': "Status",
             '429': "Status",
             '503': "Status",
         }
@@ -1165,9 +1168,9 @@ class EnrollmentrequestApi:
         # process the path parameters
         # process the query parameters
         if csr is not None:
-            
+
             _query_params.append(('csr', csr))
-            
+
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -2037,21 +2040,21 @@ class EnrollmentrequestApi:
         # process the path parameters
         # process the query parameters
         if var_continue is not None:
-            
+
             _query_params.append(('continue', var_continue))
-            
+
         if label_selector is not None:
-            
+
             _query_params.append(('labelSelector', label_selector))
-            
+
         if field_selector is not None:
-            
+
             _query_params.append(('fieldSelector', field_selector))
-            
+
         if limit is not None:
-            
+
             _query_params.append(('limit', limit))
-            
+
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -3322,5 +3325,3 @@ class EnrollmentrequestApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-

@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -18,10 +18,12 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from flightctl.models.condition import Condition
 from flightctl.models.enrollment_request_approval_status import EnrollmentRequestApprovalStatus
+from flightctl.models.enrollment_request_rejection_status import EnrollmentRequestRejectionStatus
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -29,10 +31,24 @@ class EnrollmentRequestStatus(BaseModel):
     """
     EnrollmentRequestStatus represents information about the status of a EnrollmentRequest.
     """ # noqa: E501
+    enrollment_certificate_name: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=253)]] = Field(default=None, description="Optional tenant-local enrollment credential CSR reference. Consumers must resolve authoritative state before use; absence does not prevent enrollment.", alias="enrollmentCertificateName")
+    enrollment_policy_name: Optional[StrictStr] = Field(default=None, description="The enrollment approval policy that approved this request.", alias="enrollmentPolicyName")
+    enrollment_policy_resource_version: Optional[StrictStr] = Field(default=None, description="The resource version of the enrollment approval policy used for automatic approval.", alias="enrollmentPolicyResourceVersion")
     certificate: Optional[StrictStr] = Field(default=None, description="The PEM-encoded signed certificate.")
     conditions: List[Condition] = Field(description="Current state of the EnrollmentRequest.")
     approval: Optional[EnrollmentRequestApprovalStatus] = None
-    __properties: ClassVar[List[str]] = ["certificate", "conditions", "approval"]
+    rejection: Optional[EnrollmentRequestRejectionStatus] = None
+    __properties: ClassVar[List[str]] = ["enrollmentCertificateName", "enrollmentPolicyName", "enrollmentPolicyResourceVersion", "certificate", "conditions", "approval", "rejection"]
+
+    @field_validator('enrollment_certificate_name')
+    def enrollment_certificate_name_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if value is None:
+            return value
+
+        if not re.match(r"^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$", value):
+            raise ValueError(r"must validate the regular expression /^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$/")
+        return value
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -64,8 +80,12 @@ class EnrollmentRequestStatus(BaseModel):
         * `None` is only added to the output dict for nullable fields that
           were set at model initialization. Other fields with value `None`
           are ignored.
+        * OpenAPI `readOnly` fields are excluded.
+        * OpenAPI `readOnly` fields are excluded.
         """
         excluded_fields: Set[str] = set([
+            "enrollment_policy_name",
+            "enrollment_policy_resource_version",
         ])
 
         _dict = self.model_dump(
@@ -83,6 +103,9 @@ class EnrollmentRequestStatus(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of approval
         if self.approval:
             _dict['approval'] = self.approval.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of rejection
+        if self.rejection:
+            _dict['rejection'] = self.rejection.to_dict()
         return _dict
 
     @classmethod
@@ -95,10 +118,12 @@ class EnrollmentRequestStatus(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "enrollmentCertificateName": obj.get("enrollmentCertificateName"),
+            "enrollmentPolicyName": obj.get("enrollmentPolicyName"),
+            "enrollmentPolicyResourceVersion": obj.get("enrollmentPolicyResourceVersion"),
             "certificate": obj.get("certificate"),
             "conditions": [Condition.from_dict(_item) for _item in obj["conditions"]] if obj.get("conditions") is not None else None,
-            "approval": EnrollmentRequestApprovalStatus.from_dict(obj["approval"]) if obj.get("approval") is not None else None
+            "approval": EnrollmentRequestApprovalStatus.from_dict(obj["approval"]) if obj.get("approval") is not None else None,
+            "rejection": EnrollmentRequestRejectionStatus.from_dict(obj["rejection"]) if obj.get("rejection") is not None else None
         })
         return _obj
-
-

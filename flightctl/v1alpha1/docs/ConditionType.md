@@ -8,6 +8,8 @@ Type of condition in CamelCase.
 
 * `EnrollmentRequestTPMVerified` (value: `'TPMVerified'`)
 
+* `EnrollmentRequestAutoApprovalPending` (value: `'AutoApprovalPending'`)
+
 * `CertificateSigningRequestApproved` (value: `'Approved'`)
 
 * `CertificateSigningRequestDenied` (value: `'Denied'`)
@@ -34,6 +36,8 @@ Type of condition in CamelCase.
 
 * `DeviceSpecValid` (value: `'SpecValid'`)
 
+* `DeviceAgentCompatible` (value: `'AgentCompatible'`)
+
 * `DeviceMultipleOwners` (value: `'MultipleOwners'`)
 
 * `DeviceLabelsSynced` (value: `'LabelsSynced'`)
@@ -46,6 +50,6 @@ Type of condition in CamelCase.
 
 * `DeviceEnrollmentHooks` (value: `'EnrollmentHooks'`)
 
+* `DeviceEnrollmentCredentialRevoked` (value: `'EnrollmentCredentialRevoked'`)
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

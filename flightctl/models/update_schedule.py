@@ -3,7 +3,7 @@
 """
     Flight Control API
 
-    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads. 
+    [Flight Control](https://flightctl.io) is a service for declarative management of fleets of edge devices and their workloads.
 
     The version of the OpenAPI document: v1beta1
     Contact: team@flightctl.io
@@ -21,21 +21,26 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing_extensions import Annotated
+from flightctl.models.one_time_window import OneTimeWindow
 from typing import Optional, Set
 from typing_extensions import Self
 
 class UpdateSchedule(BaseModel):
     """
-    Defines the schedule for automatic downloading and updates, including timing and optional timeout.
+    Defines a schedule for an activity. A schedule may contain a complete recurring definition (at and startGraceDuration), one or more oneTimeWindows, or both. at and startGraceDuration must be provided together. The schedule-level timeZone applies to the recurring schedule and to all one-time windows in this object.
     """ # noqa: E501
-    time_zone: Optional[StrictStr] = Field(default='Local', description="Time zone identifiers follow the IANA format AREA/LOCATION, where AREA represents a continent or ocean, and LOCATION specifies a particular site within that area, for example America/New_York, Europe/Paris. Only unambiguous 3-character time zones are supported (\"GMT\", \"UTC\").", alias="timeZone")
-    at: StrictStr = Field(description="Cron expression format for scheduling times. The format is `* * * * *`: - Minutes: `*` matches 0-59. - Hours: `*` matches 0-23. - Day of Month: `*` matches 1-31. - Month: `*` matches 1-12. - Day of Week: `*` matches 0-6. Supported operators: - `*`: Matches any value (e.g., `*` in hours matches every hour). - `-`: Range (e.g., `0-8` for 12 AM to 8 AM). - `,`: List (e.g., `1,12` for 1st and 12th minute). - `/`: Step (e.g., `*/12` for every 12th minute). - Single value (e.g., `8` matches the 8th minute). Example: `* 0-8,16-23 * * *`.")
-    start_grace_duration: Annotated[str, Field(strict=True)] = Field(description="The maximum duration allowed for the action to complete. The duration should be specified as a positive integer followed by a time unit. Supported time units are: `s` for seconds, `m` for minutes, `h` for hours.", alias="startGraceDuration")
-    __properties: ClassVar[List[str]] = ["timeZone", "at", "startGraceDuration"]
+    time_zone: Optional[StrictStr] = Field(default=None, description="Time zone identifiers follow the IANA format AREA/LOCATION, where AREA represents a continent or ocean, and LOCATION specifies a particular site within that area, for example America/New_York, Europe/Paris. Only unambiguous 3-character time zones are supported (\"GMT\", \"UTC\").", alias="timeZone")
+    at: Optional[StrictStr] = Field(default=None, description="Cron expression format for the recurring schedule. See CronExpression for the supported syntax.")
+    start_grace_duration: Optional[Annotated[str, Field(strict=True)]] = Field(default=None, description="The maximum duration allowed for the recurring action to complete.", alias="startGraceDuration")
+    one_time_windows: Optional[Annotated[List[OneTimeWindow], Field(min_length=1)]] = Field(default=None, description="Date-specific windows in which the corresponding operation may start.", alias="oneTimeWindows")
+    __properties: ClassVar[List[str]] = ["timeZone", "at", "startGraceDuration", "oneTimeWindows"]
 
     @field_validator('start_grace_duration')
     def start_grace_duration_validate_regular_expression(cls, value):
         """Validates the regular expression"""
+        if value is None:
+            return value
+
         if not re.match(r"^(?:[1-9]\d*)?\d[smh]$", value):
             raise ValueError(r"must validate the regular expression /^(?:[1-9]\d*)?\d[smh]$/")
         return value
@@ -79,6 +84,13 @@ class UpdateSchedule(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in one_time_windows (list)
+        _items = []
+        if self.one_time_windows:
+            for _item_one_time_windows in self.one_time_windows:
+                if _item_one_time_windows:
+                    _items.append(_item_one_time_windows.to_dict())
+            _dict['oneTimeWindows'] = _items
         return _dict
 
     @classmethod
@@ -91,10 +103,9 @@ class UpdateSchedule(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "timeZone": obj.get("timeZone") if obj.get("timeZone") is not None else 'Local',
+            "timeZone": obj.get("timeZone"),
             "at": obj.get("at"),
-            "startGraceDuration": obj.get("startGraceDuration")
+            "startGraceDuration": obj.get("startGraceDuration"),
+            "oneTimeWindows": [OneTimeWindow.from_dict(_item) for _item in obj["oneTimeWindows"]] if obj.get("oneTimeWindows") is not None else None
         })
         return _obj
-
-
